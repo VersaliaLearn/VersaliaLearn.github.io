@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Versalia Learn</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  font-family: Arial, sans-serif;
+  background: #f0f5f3;
+  color: #183b35;
+  margin: 0;
+}
+header {
+  background: #145c4c;
+  color: white;
+  padding: 30px;
+  text-align: center;
+}
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 20px;
+}
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 5px 20px #00000010;
+}
+button {
+  background: #16765e;
+  color: white;
+  border: none;
+  padding: 14px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 16px;
+  margin: 5px 0;
+}
+input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #aaa;
+  border-radius: 10px;
+  font-size: 16px;
+  margin: 12px 0;
+}
+progress {
+  width: 100%;
+  height: 18px;
+  accent-color: #16765e;
+}
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #60736b;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Versalia Learn</h1>
+  <p>Aprende inglés. Transforma tu vida.</p>
+</header>
+
+<main>
+  <h2>Nivel A1 · Principiante</h2>
+  <p>Unidad 1: Tus primeros verbos</p>
+  <progress id="progress" value="0" max="3"></progress>
+  <p id="status"></p>
+
+  <section class="card">
+    <h2 id="verb"></h2>
+    <p id="meaning"></p>
+
+    <div id="practice">
+      <button onclick="listen()">
+        🔊 Escuchar pronunciación
+      </button>
+
+      <h3>Comprende y aprende</h3>
+      <p id="example"></p>
+      <p id="translation"></p>
+      <p id="explanation"></p>
+
+      <button onclick="listenExample()">
+        🔊 Escuchar oración
+      </button>
+
+      <h3>Practica tu inglés</h3>
+      <p id="question"></p>
+
+      <input id="answer"
+        placeholder="Escribe en inglés"
+        autocomplete="off">
+
+      <button onclick="checkAnswer()">
+        Comprobar respuesta
+      </button>
+
+      <p id="feedback" aria-live="polite"></p>
+
+      <button id="next" onclick="nextLesson()" hidden>
+        Siguiente lección →
+      </button>
+    </div>
+  </section>
+
+  <button onclick="restart()">
+    Reiniciar unidad
+  </button>
+</main>
+
+<footer>
+  Versalia Learn © 2026<br>
+  Educación gratuita para todos.
+</footer>
+
+<script>
+const lessons = [
+  {
+    verb: "To be",
+    meaning: "Ser o estar",
+    example: "I am ready.",
+    translation: "Estoy listo.",
+    explanation: "Usamos I am para expresar quiénes somos o cómo estamos.",
+    question: "Traduce: Estoy cansado.",
+    answers: ["i am tired", "i'm tired"]
+  },
+  {
+    verb: "To have",
+    meaning: "Tener",
+    example: "I have a job.",
+    translation: "Tengo trabajo.",
+    explanation: "Usamos I have para expresar lo que tenemos.",
+    question: "Traduce: Tengo un teléfono.",
+    answers: ["i have a phone", "i have a cell phone", "i have a cellphone"]
+  },
+  {
+    verb: "To need",
+    meaning: "Necesitar",
+    example: "I need water.",
+    translation: "Necesito agua.",
+    explanation: "Usamos I need para expresar una necesidad.",
+    question: "Traduce: Necesito ayuda.",
+    answers: ["i need help"]
+  }
+];
+
+const el = id => document.getElementById(id);
+
+let current = 0;
+
+try {
+  current = Number(localStorage.getItem("versaliaProgress")) || 0;
+} catch (e) {}
+
+current = Math.max(0, Math.min(3, Math.floor(current)));
+
+function loadLesson() {
+  el("progress").value = current;
+  el("status").textContent =
+    current + " de 3 lecciones completadas";
+
+  el("answer").value = "";
+  el("feedback").textContent = "";
+  el("next").hidden = true;
+
+  if (current >= lessons.length) {
+    el("verb").textContent = "¡Felicitaciones!";
+    el("meaning").textContent =
+      "Completaste tu primera unidad.";
+    el("practice").hidden = true;
+    return;
+  }
+
+  el("practice").hidden = false;
+  const lesson = lessons[current];
+
+  el("verb").textContent = lesson.verb;
+  el("meaning").textContent = lesson.meaning;
+  el("example").textContent = lesson.example;
+  el("translation").textContent = lesson.translation;
+  el("explanation").textContent = lesson.explanation;
+  el("question").textContent = lesson.question;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    el("feedback").textContent = "Audio no disponible.";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "en-US";
+  voice.rate = 0.8;
+  speechSynthesis.speak(voice);
+}
+
+function listen() {
+  if (lessons[current]) {
+    speak(lessons[current].verb);
+  }
+}
+
+function listenExample() {
+  if (lessons[current]) {
+    speak(lessons[current].example);
+  }
+}
+
+function checkAnswer() {
+  if (!lessons[current]) return;
+
+  const answer = el("answer").value
+    .trim()
+    .toLowerCase()
+    .replace(/[.!?]/g, "")
+    .replace(/’/g, "'")
+    .replace(/\s+/g, " ");
+
+  const correct =
+    lessons[current].answers.includes(answer);
+
+  el("feedback").textContent = correct
+    ? "¡Excelente! Respuesta correcta."
+    : "Inténtalo nuevamente. Pista: " +
+      lessons[current].answers[0];
+
+  el("next").hidden = !correct;
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem("versaliaProgress", current);
+  } catch (e) {}
+}
+
+function nextLesson() {
+  if (el("next").hidden || current >= lessons.length) return;
+  current++;
+  saveProgress();
+  loadLesson();
+}
+
+function restart() {
+  current = 0;
+  saveProgress();
+  loadLesson();
+}
+
+el("answer").addEventListener("input", () => {
+  el("next").hidden = true;
+  el("feedback").textContent = "";
+});
+
+loadLesson();
+</script>
+
+</body>
+</html>
