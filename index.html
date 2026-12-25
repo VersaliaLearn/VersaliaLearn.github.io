@@ -1,794 +1,634 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Versalia Learn</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  background: #eef5f2;
-  color: #173b32;
-  font: 17px system-ui, sans-serif;
-}
-header {
-  background: #145c4c;
-  color: white;
-  padding: 30px;
-  text-align: center;
-}
-main {
-  max-width: 850px;
-  margin: auto;
-  padding: 20px;
-}
-section {
-  background: white;
-  padding: 22px;
-  border-radius: 16px;
-  margin: 12px 0;
-  box-shadow: 0 4px 15px #00000008;
-}
-button {
-  font: inherit;
-  background: #145c4c;
-  color: white;
-  border: 0;
-  border-radius: 9px;
-  padding: 12px 16px;
-  margin: 5px;
-  cursor: pointer;
-}
-button:hover {
-  background: #20866e;
-}
-button:disabled {
-  opacity: .45;
-}
-input {
-  font: inherit;
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #81958c;
-  border-radius: 8px;
-  margin: 12px 0;
-}
-progress {
-  width: 100%;
-  height: 18px;
-  accent-color: #145c4c;
-}
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #52675e;
-}
-.unit {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-button:focus-visible,
-input:focus-visible {
-  outline: 3px solid #d58c24;
-}
+*{box-sizing:border-box}
+body{margin:0;font:17px system-ui;color:#173b36;background:#eff7f5}
+header{background:linear-gradient(125deg,#073e36,#087e70);color:white;padding:24px max(5vw,20px)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+main{max-width:1050px;margin:auto;padding:24px}
+h1{font-size:clamp(30px,5vw,54px);margin:18px 0}
+h2{margin-top:8px}
+.hero{padding:30px;background:linear-gradient(120deg,#d8f5e9,#fff6d9);border-radius:26px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:white;border:1px solid #dcebe5;border-radius:20px;padding:20px;box-shadow:0 8px 25px #164b4010;margin-bottom:12px}
+.tag{color:#087e70;font-weight:800;font-size:24px}
+button{font:inherit;border:0;border-radius:12px;background:#087e70;color:white;padding:12px 18px;cursor:pointer;margin:4px}
+button:hover{background:#075b51}
+button.alt{background:#e0f2eb;color:#124c40}
+button:focus-visible,input:focus-visible{outline:3px solid #bd8a20}
+input{width:100%;font:inherit;padding:14px;border:1px solid #a9c8bd;border-radius:12px;margin:12px 0}
+progress{width:100%;accent-color:#087e70;height:15px}
+small{color:#55746c}
+.good{color:#087e70;font-weight:bold}
+.word{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #e5efeb;padding:12px 0}
+.word:last-child{border:0}
+footer{text-align:center;padding:24px;color:#55746c}
+button[disabled]{opacity:.5}
+[hidden]{display:none!important}
 </style>
 </head>
-
 <body>
-
 <header>
-  <h1>Versalia Learn</h1>
-  <p>Aprende inglés. Transforma tu vida.</p>
-  <p>Aprende sin presión y a tu propio ritmo.</p>
+<nav>
+<strong>✦ VERSALIA LEARN</strong>
+<span id="xp"></span>
+<button class="alt" onclick="home()">Inicio</button>
+</nav>
 </header>
-
 <main id="app"></main>
-
-<footer>
-  <strong>Versalia Learn © 2026</strong>
-  <p>Educación gratuita para todos.</p>
-  <p>Lo estás haciendo bien.</p>
-</footer>
-
+<footer>Educación gratuita · Aprende sin presión, a tu propio ritmo.</footer>
 <script>
-
-const units = [
-
-["Saludos y presentaciones", [
-["Hello", "Hola",
-"Hello, how are you?",
-"Hola, ¿cómo estás?",
-"Hola",
-["hello", "hi"],
-"Hello y hi son saludos."],
-
-["My name is", "Me llamo",
-"My name is Ana.",
-"Me llamo Ana.",
-"Me llamo Ana",
-["my name is ana", "i am ana", "i'm ana"],
-"My name is sirve para presentar tu nombre."],
-
-["Nice to meet you", "Mucho gusto",
-"Nice to meet you.",
-"Mucho gusto.",
-"Mucho gusto",
-["nice to meet you", "pleased to meet you"],
-"Se utiliza cuando conoces a alguien."]
+const data={
+"A1":[
+["Saludos naturales",[
+["Hey!","¡Hola!","jéi"],
+["How's it going?","¿Cómo va todo?","jáuz it góuin"],
+["I'm good, thanks.","Estoy bien, gracias.","aim gud, zanks"],
+["What's up?","¿Qué tal?","uats ap"]
 ]],
-
-["Números y pronunciación", [
-["One, two, three", "Uno, dos, tres",
-"I have two books.",
-"Tengo dos libros.",
-"Dos",
-["two"],
-"Two significa dos."],
-
-["Four, five, six", "Cuatro, cinco, seis",
-"I need five dollars.",
-"Necesito cinco dólares.",
-"Cinco",
-["five"],
-"Five significa cinco."],
-
-["Seven, eight, nine, ten",
-"Siete, ocho, nueve, diez",
-"It costs ten dollars.",
-"Cuesta diez dólares.",
-"Diez",
-["ten"],
-"Ten significa diez."]
+["Conocer gente",[
+["What's your name?","¿Cómo te llamas?","uats yor néim"],
+["I'm Alex.","Soy Alex.","aim áleks"],
+["Nice to meet you.","Mucho gusto.","nais tu mít yu"],
+["Where are you from?","¿De dónde eres?","uér ar yu from"]
 ]],
-
-["Días y horas", [
-["Monday", "Lunes",
-"I work on Monday.",
-"Trabajo el lunes.",
-"Lunes",
-["monday"],
-"Los días llevan mayúscula en inglés."],
-
-["Today", "Hoy",
-"I work today.",
-"Trabajo hoy.",
-"Hoy",
-["today"],
-"Today significa hoy."],
-
-["Three o'clock", "Las tres en punto",
-"It is three o'clock.",
-"Son las tres en punto.",
-"Son las tres en punto",
-["it is three o'clock", "it's three o'clock"],
-"Usamos it is para indicar la hora."]
+["Números",[
+["One","Uno","uan"],
+["Two","Dos","tú"],
+["Three","Tres","zrí"],
+["Four","Cuatro","for"],
+["Five","Cinco","faiv"],
+["Six","Seis","siks"],
+["Seven","Siete","séven"],
+["Eight","Ocho","eit"],
+["Nine","Nueve","nain"],
+["Ten","Diez","ten"]
 ]],
-
-["Verbos fundamentales", [
-["To be", "Ser o estar",
-"I am ready.",
-"Estoy listo.",
-"Estoy cansado",
-["i am tired", "i'm tired"],
-"I am expresa identidad o estado."],
-
-["To have", "Tener",
-"I have a job.",
-"Tengo trabajo.",
-"Tengo un teléfono",
-["i have a phone", "i have a cell phone",
-"i have a cellphone"],
-"Phone es singular y necesita un artículo."],
-
-["To need", "Necesitar",
-"I need water.",
-"Necesito agua.",
-"Necesito ayuda",
-["i need help"],
-"Help aquí es un sustantivo incontable."],
-
-["To want", "Querer",
-"I want coffee.",
-"Quiero café.",
-"Quiero agua",
-["i want water"],
-"Want expresa deseo."],
-
-["To go", "Ir",
-"I go home.",
-"Voy a casa.",
-"Voy a casa",
-["i go home", "i am going home",
-"i'm going home"],
-"Go home no necesita la palabra to."],
-
-["To work", "Trabajar",
-"I work here.",
-"Trabajo aquí.",
-"Trabajo aquí",
-["i work here"],
-"Con I usamos work sin s."]
+["Días",[
+["Monday","Lunes","mándei"],
+["Tuesday","Martes","túsdei"],
+["Wednesday","Miércoles","uénsdei"],
+["Thursday","Jueves","zérsdei"],
+["Friday","Viernes","fráidei"],
+["Saturday","Sábado","sáterdei"],
+["Sunday","Domingo","sándei"]
 ]],
-
-["Construir oraciones", [
-["I like", "Me gusta",
-"I like music.",
-"Me gusta la música.",
-"Me gusta la música",
-["i like music"],
-"I like expresa gustos."],
-
-["I don't know", "No sé",
-"I don't know.",
-"No sé.",
-"No sé",
-["i don't know", "i do not know"],
-"Don't equivale a do not."],
-
-["Can you help me?", "¿Puedes ayudarme?",
-"Can you help me?",
-"¿Puedes ayudarme?",
-"¿Puedes ayudarme?",
-["can you help me"],
-"Can va antes del sujeto en preguntas."]
+["Horas",[
+["It's one thirty.","Es la una y media.","its uan zérti"],
+["It's two o'clock.","Son las dos en punto.","its tú oklók"],
+["It's three thirty.","Son las tres y media.","its zrí zérti"],
+["One p.m.","Una de la tarde","uan pí em"],
+["One a.m.","Una de la madrugada","uan éi em"]
 ]],
-
-["Inglés para el trabajo", [
-["I am working", "Estoy trabajando",
-"I am working now.",
-"Estoy trabajando ahora.",
-"Estoy trabajando",
-["i am working", "i'm working"],
-"Am más un verbo terminado en ing expresa una acción en curso."],
-
-["I need a break", "Necesito un descanso",
-"I need a break.",
-"Necesito un descanso.",
-"Necesito un descanso",
-["i need a break"],
-"Break significa descanso en este contexto."],
-
-["What time do I start?",
-"¿A qué hora empiezo?",
-"What time do I start?",
-"¿A qué hora empiezo?",
-"¿A qué hora empiezo?",
-["what time do i start"],
-"What time sirve para preguntar la hora."]
+["Necesidades",[
+["I need help.","Necesito ayuda.","ai níd jelp"],
+["I'm hungry.","Tengo hambre.","aim jángri"],
+["I'm thirsty.","Tengo sed.","aim zérsti"],
+["I need a break.","Necesito un descanso.","ai níd a breik"]
 ]],
-
-["Compras y dinero", [
-["How much is it?", "¿Cuánto cuesta?",
-"How much is it?",
-"¿Cuánto cuesta?",
-"¿Cuánto cuesta?",
-["how much is it", "how much does it cost"],
-"How much pregunta por el precio."],
-
-["Cash or card", "Efectivo o tarjeta",
-"I pay by card.",
-"Pago con tarjeta.",
-"Pago con tarjeta",
-["i pay by card", "i pay with a card"],
-"By card indica el medio de pago."],
-
-["Too expensive", "Demasiado caro",
-"It is too expensive.",
-"Es demasiado caro.",
-"Es demasiado caro",
-["it is too expensive", "it's too expensive"],
-"Too indica exceso."]
+["Familia y amigos",[
+["This is my friend.","Este es mi amigo.","dis is mai frend"],
+["I have a brother.","Tengo un hermano.","ai jav a bráder"],
+["Are you free today?","¿Estás libre hoy?","ar yu frí tudéi"],
+["Let's hang out.","Pasemos el rato.","lets jang aut"]
 ]],
-
-["Pedir comida", [
-["I would like", "Me gustaría",
-"I would like a coffee.",
-"Me gustaría un café.",
-"Me gustaría un café",
-["i would like a coffee", "i'd like a coffee"],
-"Would like es una forma cortés de pedir."],
-
-["The menu, please", "El menú, por favor",
-"The menu, please.",
-"El menú, por favor.",
-"El menú, por favor",
-["the menu please", "menu please"],
-"Please significa por favor."],
-
-["The check, please", "La cuenta, por favor",
-"The check, please.",
-"La cuenta, por favor.",
-"La cuenta, por favor",
-["the check please", "the bill please",
-"check please", "bill please"],
-"Check se utiliza en restaurantes de Estados Unidos."]
+["Comida",[
+["Can I get a coffee?","¿Me da un café?","kan ai get a cófi"],
+["For here, please.","Para comer aquí, por favor.","for jír plís"],
+["To go, please.","Para llevar, por favor.","tu góu plís"],
+["That's all, thanks.","Eso es todo, gracias.","dats ol zanks"]
 ]],
-
-["Ayuda y direcciones", [
-["Where is", "Dónde está",
-"Where is the bathroom?",
-"¿Dónde está el baño?",
-"¿Dónde está el baño?",
-["where is the bathroom",
-"where's the bathroom",
-"where is the restroom",
-"where's the restroom"],
-"Where pregunta por un lugar."],
-
-["I am lost", "Estoy perdido",
-"I am lost.",
-"Estoy perdido.",
-"Estoy perdido",
-["i am lost", "i'm lost"],
-"Lost significa perdido."],
-
-["Turn left", "Gira a la izquierda",
-"Turn left.",
-"Gira a la izquierda.",
-"Gira a la izquierda",
-["turn left"],
-"Left significa izquierda."]
+["Direcciones",[
+["Where's the restroom?","¿Dónde está el baño?","uérz de réstrum"],
+["Turn right.","Gira a la derecha.","tern rait"],
+["Go straight.","Sigue derecho.","góu streit"],
+["It's over there.","Está por allá.","its óuver der"]
 ]],
-
-["Conversaciones cotidianas", [
-["How are you?", "¿Cómo estás?",
-"How are you?",
-"¿Cómo estás?",
-"¿Cómo estás?",
-["how are you", "how are you doing"],
-"Es una pregunta habitual al saludar."],
-
-["I don't understand", "No entiendo",
-"I don't understand.",
-"No entiendo.",
-"No entiendo",
-["i don't understand", "i do not understand"],
-"Don't sirve para formar la negación."],
-
-["Could you repeat that?",
-"¿Podrías repetir eso?",
-"Could you repeat that?",
-"¿Podrías repetir eso?",
-"¿Podrías repetir eso?",
-["could you repeat that", "can you repeat that"],
-"Could you es una petición cortés."]
+["En el trabajo",[
+["I'm ready.","Estoy listo.","aim rédi"],
+["What time do I start?","¿A qué hora empiezo?","uat taim du ai start"],
+["I work on Monday.","Trabajo el lunes.","ai uérk on mándei"],
+["See you tomorrow.","Hasta mañana.","sí yu tumórou"]
 ]]
+],
+"A2":[
+["Charla casual",[
+["Pretty good. How about you?","Bastante bien. ¿Y tú?","príti gud jau abáut yu"],
+["Not much. Just working.","No mucho. Solo trabajando.","nat mach yast uérkin"],
+["How was your weekend?","¿Qué tal tu fin de semana?","jau uas yor uíkend"]
+]],
+["Planes",[
+["Are you doing anything tonight?","¿Vas a hacer algo esta noche?","ar yu dúin énizing tunáit"],
+["I'm going to stay home.","Me voy a quedar en casa.","aim góuin tu stei jóum"],
+["Sounds good to me.","Me parece bien.","saunds gud tu mí"]
+]],
+["Compras",[
+["Do you have this in a medium?","¿Tiene esto en talla mediana?","du yu jav dis in a mídium"],
+["Can I try it on?","¿Puedo probármelo?","kan ai trai it on"],
+["I'd like to return this.","Quisiera devolver esto.","aid laik tu ritérn dis"]
+]],
+["Transporte",[
+["Does this bus go downtown?","¿Este autobús va al centro?","daz dis bas góu dáuntaun"],
+["Where do I get off?","¿Dónde me bajo?","uér du ai get of"],
+["I missed my train.","Perdí mi tren.","ai mist mai trein"]
+]],
+["Restaurante",[
+["Could I get the check?","¿Me trae la cuenta?","kud ai get de chek"],
+["Can we split the bill?","¿Podemos dividir la cuenta?","kan ui split de bil"],
+["I'd like it without onions.","Lo quisiera sin cebolla.","aid laik it uidáut ánions"]
+]],
+["Trabajo",[
+["Could you cover my shift?","¿Podrías cubrir mi turno?","kud yu káver mai shift"],
+["I'm running a little late.","Voy un poco tarde.","aim ránin a lítel leit"],
+["I'll be there in ten minutes.","Estaré allí en diez minutos.","ail bi der in ten mínits"]
+]],
+["Experiencias",[
+["I went out with friends.","Salí con amigos.","ai uent aut uid frends"],
+["We had a great time.","Lo pasamos muy bien.","ui jad a greit taim"],
+["I've never been there.","Nunca he estado allí.","aiv néver bin der"]
+]],
+["Salud cotidiana",[
+["I don't feel well.","No me siento bien.","ai dont fil uel"],
+["I'd like to make an appointment.","Quisiera hacer una cita.","aid laik tu meik an apóintment"],
+["My throat hurts.","Me duele la garganta.","mai zróut jerts"]
+]],
+["Pedir aclaraciones",[
+["Could you say that again?","¿Podrías decirlo otra vez?","kud yu sei dat aguén"],
+["What do you mean?","¿Qué quieres decir?","uat du yu mín"],
+["Could you speak more slowly?","¿Podrías hablar más despacio?","kud yu spík mor slóuli"]
+]],
+["Invitaciones",[
+["Do you want to grab lunch?","¿Quieres ir a almorzar?","du yu uant tu grab lanch"],
+["Maybe some other time.","Quizá en otra ocasión.","méibi sam áder taim"],
+["Let me know.","Avísame.","let mi nóu"]
+]]
+],
+  "B1":[
+["Entrevistas",[
+["I've been working here for two years.","Llevo dos años trabajando aquí.",""],
+["I'm looking for a new challenge.","Busco un nuevo reto.",""],
+["I'm comfortable working under pressure.","Me siento cómodo trabajando bajo presión.",""]
+]],
+["Resolver problemas",[
+["There seems to be a mistake.","Parece que hay un error.",""],
+["Could we figure this out together?","¿Podríamos resolverlo juntos?",""],
+["I was hoping for a different solution.","Esperaba una solución diferente.",""]
+]],
+["Contar experiencias",[
+["By the time I arrived, they had left.","Cuando llegué, ya se habían ido.",""],
+["I used to work nights.","Antes trabajaba de noche.",""],
+["It turned out better than I expected.","Resultó mejor de lo que esperaba.",""]
+]],
+["Opiniones",[
+["I see your point, but I disagree.","Entiendo tu punto, pero no estoy de acuerdo.",""],
+["As far as I know, that's true.","Hasta donde sé, eso es cierto.",""],
+["It depends on the situation.","Depende de la situación.",""]
+]],
+["Conversaciones",[
+["If I were you, I'd ask first.","Si fuera tú, preguntaría primero.",""],
+["Let's keep in touch.","Sigamos en contacto.",""],
+["I didn't mean to interrupt.","No quería interrumpir.",""]
+]],
+["En el médico",[
+["I have been feeling dizzy lately.","Últimamente me he sentido mareado.",""],
+["How long has this been going on?","¿Desde cuándo ocurre esto?",""],
+["It gets worse when I stand up.","Empeora cuando me pongo de pie.",""]
+]],
+["Vivienda",[
+["Is the rent due on the first?","¿Se paga el alquiler el día primero?",""],
+["The heater stopped working.","La calefacción dejó de funcionar.",""],
+["Could you send someone to fix it?","¿Podría enviar a alguien a repararlo?",""]
+]],
+["Llamadas",[
+["May I ask who is calling?","¿Puedo preguntar quién llama?",""],
+["Could you leave a message?","¿Podría dejar un mensaje?",""],
+["I will get back to you shortly.","Te responderé en breve.",""]
+]],
+["Imprevistos",[
+["My car broke down on the way.","Mi auto se averió en el camino.",""],
+["I might be a little late.","Puede que llegue un poco tarde.",""],
+["Thanks for being understanding.","Gracias por comprender.",""]
+]],
+["Metas",[
+["I am hoping to improve my English.","Espero mejorar mi inglés.",""],
+["I have made a lot of progress.","He progresado mucho.",""],
+["I still have a lot to learn.","Todavía tengo mucho que aprender.",""]
+]]
+],
+  "B2":[
+["Matices",[
+["That's not necessarily the case.","No necesariamente es así.",""],
+["I wouldn't go that far.","No llegaría a tanto.",""],
+["There's more to it than that.","Hay más de fondo que eso.",""]
+]],
+["Negociación",[
+["Could we meet halfway?","¿Podríamos llegar a un punto medio?",""],
+["I'm willing to reconsider.","Estoy dispuesto a reconsiderarlo.",""],
+["That might be a deal breaker.","Eso podría impedir el acuerdo.",""]
+]],
+["Expresiones",[
+["Let's get the ball rolling.","Pongamos esto en marcha.",""],
+["I'm on the fence about it.","Estoy indeciso al respecto.",""],
+["We need to get on the same page.","Necesitamos ponernos de acuerdo.",""]
+]],
+["Hipótesis",[
+["Had I known, I would have called.","De haberlo sabido, habría llamado.",""],
+["It might have been a misunderstanding.","Podría haber sido un malentendido.",""],
+["We could have handled it differently.","Podríamos haberlo manejado de otra manera.",""]
+]],
+["Debate",[
+["The benefits outweigh the drawbacks.","Los beneficios superan las desventajas.",""],
+["That raises a valid concern.","Eso plantea una preocupación válida.",""],
+["Let's look at the bigger picture.","Veamos el panorama general.",""]
+]],
+["Reuniones",[
+["Could we circle back to that later?","¿Podríamos retomar eso más tarde?",""],
+["We are running behind schedule.","Vamos retrasados.",""],
+["Let us prioritize the urgent tasks.","Demos prioridad a las tareas urgentes.",""]
+]],
+["Conflictos",[
+["I can see why you are frustrated.","Entiendo por qué estás frustrado.",""],
+["That was not my intention.","Esa no era mi intención.",""],
+["How can we make things right?","¿Cómo podemos arreglar las cosas?",""]
+]],
+["Noticias",[
+["The report sheds light on the issue.","El informe esclarece el asunto.",""],
+["The figures should be interpreted cautiously.","Las cifras deben interpretarse con cautela.",""],
+["The situation is still unfolding.","La situación sigue desarrollándose.",""]
+]],
+["Relaciones",[
+["I need some time to think things through.","Necesito tiempo para reflexionar.",""],
+["I appreciate your honesty.","Aprecio tu sinceridad.",""],
+["We seem to have grown apart.","Parece que nos hemos distanciado.",""]
+]],
+["Decisiones",[
+["We should weigh our options.","Deberíamos sopesar nuestras opciones.",""],
+["It is worth taking the risk.","Vale la pena correr el riesgo.",""],
+["I would rather play it safe.","Preferiría ir a lo seguro.",""]
+]]
+],
+  "C1":[
+["Comunicación profesional",[
+["I'd appreciate some clarification on that point.","Agradecería una aclaración sobre ese punto.",""],
+["We need to account for unforeseen circumstances.","Debemos tener en cuenta circunstancias imprevistas.",""],
+["I'll follow up once we've reached a decision.","Daré seguimiento cuando hayamos tomado una decisión.",""]
+]],
+["Diplomacia",[
+["I wouldn't want to undermine your efforts.","No quisiera menoscabar tus esfuerzos.",""],
+["With all due respect, I have reservations.","Con todo respeto, tengo reservas.",""],
+["Perhaps we could revisit the issue later.","Quizá podríamos retomar el asunto más adelante.",""]
+]],
+["Argumentación",[
+["The evidence is far from conclusive.","La evidencia dista de ser concluyente.",""],
+["That assumption warrants further scrutiny.","Esa suposición merece un examen más detenido.",""],
+["Correlation does not imply causation.","La correlación no implica causalidad.",""]
+]],
+["Registro",[
+["Let's touch base next week.","Pongámonos en contacto la próxima semana.",""],
+["I regret to inform you of the delay.","Lamento informarle del retraso.",""],
+["Your feedback would be greatly appreciated.","Agradeceríamos mucho sus comentarios.",""]
+]],
+["Comprensión",[
+["The proposal hinges on public support.","La propuesta depende del apoyo público.",""],
+["The implications are not immediately apparent.","Las implicaciones no son evidentes de inmediato.",""],
+["The outcome remains to be seen.","El resultado está por verse.",""]
+]],
+["Presentaciones",[
+["Let me elaborate on that point.","Permítanme desarrollar ese punto.",""],
+["The findings highlight a recurring pattern.","Los hallazgos destacan un patrón recurrente.",""],
+["This brings us to our next consideration.","Esto nos lleva a nuestra siguiente consideración.",""]
+]],
+["Retroalimentación",[
+["There is considerable room for improvement.","Hay un margen considerable de mejora.",""],
+["Your approach has several merits.","Tu enfoque tiene varios méritos.",""],
+["I would encourage you to refine the proposal.","Te animaría a perfeccionar la propuesta.",""]
+]],
+["Incertidumbre",[
+["The extent of the impact remains unclear.","El alcance del impacto sigue sin estar claro.",""],
+["We cannot rule out alternative explanations.","No podemos descartar explicaciones alternativas.",""],
+["The evidence lends support to this hypothesis.","La evidencia respalda esta hipótesis.",""]
+]],
+["Escritura formal",[
+["Please find the revised document attached.","Adjunto encontrará el documento revisado.",""],
+["We apologize for any inconvenience caused.","Lamentamos cualquier inconveniente ocasionado.",""],
+["Should you require assistance, please contact us.","Si necesita ayuda, comuníquese con nosotros.",""]
+]],
+["Pensamiento crítico",[
+["We should challenge our own assumptions.","Deberíamos cuestionar nuestras propias suposiciones.",""],
+["The issue requires a nuanced approach.","El asunto requiere un enfoque matizado.",""],
+["There is no straightforward solution.","No existe una solución sencilla.",""]
+]]
+],
+  "C2":[
+["Ironía y contexto",[
+["Well, that went swimmingly.","Bueno, eso salió de maravilla.",""],
+["That's putting it mildly.","Eso es decirlo suavemente.",""],
+["So much for a quiet evening.","Adiós a la idea de una noche tranquila.",""]
+]],
+["Precisión",[
+["The distinction is subtle yet consequential.","La distinción es sutil pero trascendente.",""],
+["His remarks were deliberately ambiguous.","Sus comentarios fueron deliberadamente ambiguos.",""],
+["The claim is misleading by omission.","La afirmación induce a error por omisión.",""]
+]],
+["Persuasión",[
+["The argument rests on a false premise.","El argumento se basa en una premisa falsa.",""],
+["The apparent contradiction is easily reconciled.","La aparente contradicción se concilia fácilmente.",""],
+["That conclusion does not withstand scrutiny.","Esa conclusión no resiste un examen riguroso.",""]
+]],
+["Lenguaje figurado",[
+["We're treading on thin ice.","Estamos en terreno peligroso.",""],
+["It's a double-edged sword.","Es un arma de doble filo.",""],
+["That opens a whole can of worms.","Eso desencadena muchos problemas.",""]
+]],
+["Síntesis",[
+["The issue defies a straightforward explanation.","El asunto no admite una explicación sencilla.",""],
+["These perspectives are not mutually exclusive.","Estas perspectivas no son mutuamente excluyentes.",""],
+["The nuance gets lost in translation.","El matiz se pierde en la traducción.",""]
+]],
+["Humor seco",[
+["Well, that was certainly unexpected.","Bueno, eso sí que fue inesperado.",""],
+["What could possibly go wrong?","¿Qué podría salir mal?",""],
+["I suppose we can call that progress.","Supongo que podemos llamar a eso progreso.",""]
+]],
+["Ambigüedad",[
+["The wording leaves much to interpretation.","La redacción deja mucho a la interpretación.",""],
+["His response was conspicuously evasive.","Su respuesta fue notablemente evasiva.",""],
+["The statement admits of several readings.","La declaración admite varias interpretaciones.",""]
+]],
+["Crítica",[
+["The reasoning is internally inconsistent.","El razonamiento es internamente incoherente.",""],
+["The analogy breaks down under closer examination.","La analogía falla al examinarla más detenidamente.",""],
+["The author glosses over a crucial distinction.","El autor pasa por alto una distinción crucial.",""]
+]],
+["Mediación",[
+["Both parties have legitimate grievances.","Ambas partes tienen quejas legítimas.",""],
+["We must distinguish intent from impact.","Debemos distinguir la intención del impacto.",""],
+["A compromise need not entail capitulation.","Un compromiso no tiene por qué implicar capitulación.",""]
+]],
+["Estilo y retórica",[
+["The phrase carries an unmistakable undertone of contempt.","La frase transmite un inconfundible matiz de desprecio.",""],
+["The passage juxtaposes hope and disillusionment.","El pasaje contrapone esperanza y desilusión.",""],
+["The conclusion is deliberately understated.","La conclusión es deliberadamente moderada.",""]
+]]
+]};
+  
+const names={A1:"Desde cero",A2:"Inglés cotidiano",B1:"Intermedio",B2:"Intermedio avanzado",C1:"Avanzado",C2:"Dominio avanzado"};
+const app=document.getElementById("app");
+let state={done:{},best:{},xp:0};
 
-];
+try{
+let s=JSON.parse(localStorage.getItem("versalia3")||"null");
+if(s)state=s;
+}catch(e){}
 
-const app = document.getElementById("app");
-
-let done = {};
-let best = {};
-
-try {
-  done = JSON.parse(
-    localStorage.getItem("versalia2done") || "{}"
-  ) || {};
-
-  best = JSON.parse(
-    localStorage.getItem("versalia2best") || "{}"
-  ) || {};
-} catch(e) {}
-
-function save() {
-  try {
-    localStorage.setItem(
-      "versalia2done", JSON.stringify(done)
-    );
-    localStorage.setItem(
-      "versalia2best", JSON.stringify(best)
-    );
-  } catch(e) {}
+function save(){
+try{
+localStorage.setItem("versalia3",JSON.stringify(state));
+}catch(e){}
+document.getElementById("xp").textContent="✦ "+state.xp+" XP";
 }
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) {
-    alert("Audio no disponible en este navegador.");
-    return;
-  }
-
-  speechSynthesis.cancel();
-
-  const voice = new SpeechSynthesisUtterance(text);
-  voice.lang = "en-US";
-  voice.rate = 0.8;
-
-  speechSynthesis.speak(voice);
+function el(tag,text,parent=app){
+let e=document.createElement(tag);
+if(text!==undefined)e.textContent=text;
+parent.append(e);
+return e;
 }
 
-function norm(text) {
-  return text.toLowerCase()
-    .trim()
-    .replace(/’/g, "'")
-    .replace(/[.,!?¿¡]/g, "")
-    .replace(/\s+/g, " ");
+function btn(text,fn,parent=app,alt=false){
+let b=el("button",text,parent);
+b.onclick=fn;
+if(alt)b.className="alt";
+return b;
 }
 
-function correct(answer, lesson) {
-  return lesson[5].some(
-    a => norm(a) === norm(answer)
-  );
+function card(parent=app){
+let c=el("section",undefined,parent);
+c.className="card";
+return c;
 }
 
-function home() {
-
-  const completed = units.filter(
-    (u, i) => done[i]
-  ).length;
-
-  app.innerHTML = `
-    <h2>Nivel 0 · Inglés desde cero</h2>
-    <p>Bienvenido a tu camino de aprendizaje.</p>
-    <progress max="10" value="${completed}"></progress>
-    <p>${completed} de 10 unidades completadas</p>
-  `;
-
-  units.forEach((unit, i) => {
-
-    const section = document.createElement("section");
-    section.className = "unit";
-
-    const title = document.createElement("span");
-
-    title.textContent =
-      (i + 1) + ". " + unit[0] +
-      (done[i] ? " ✓" : "") +
-      (best[i] != null
-        ? " · Mejor examen: " + best[i] + "%"
-        : "");
-
-    const button = document.createElement("button");
-    button.textContent = "Estudiar";
-    button.onclick = () => lesson(i, 0);
-
-    section.append(title, button);
-    app.append(section);
-  });
-
-  const finalButton = document.createElement("button");
-
-  finalButton.textContent =
-    "Evaluación final · 30 preguntas";
-
-  finalButton.onclick = () => exam(-1);
-
-  app.append(finalButton);
-
-  if (best.final != null) {
-    const p = document.createElement("p");
-    p.textContent =
-      "Mejor evaluación final: " + best.final + "%";
-    app.append(p);
-  }
+function bar(n,max,parent=app){
+let p=el("progress",undefined,parent);
+p.max=max;
+p.value=n;
 }
 
-function lesson(i, j) {
-
-  const l = units[i][1][j];
-
-  app.innerHTML = `
-    <button id="back">← Menú principal</button>
-
-    <h2>${units[i][0]}</h2>
-
-    <p>Lección ${j + 1} de ${units[i][1].length}</p>
-
-    <progress
-      max="${units[i][1].length}"
-      value="${j}">
-    </progress>
-
-    <section>
-
-      <h2>${l[0]}</h2>
-      <p>${l[1]}</p>
-
-      <button id="word">
-        🔊 Escuchar pronunciación
-      </button>
-
-      <h3>Comprende y aprende</h3>
-
-      <p><strong>${l[2]}</strong></p>
-      <p>${l[3]}</p>
-      <p>${l[6]}</p>
-
-      <button id="sentence">
-        🔊 Escuchar oración
-      </button>
-
-      <h3>Practica tu inglés</h3>
-
-      <label for="answer">
-        Traduce: ${l[4]}
-      </label>
-
-      <input id="answer"
-        placeholder="Escribe en inglés"
-        autocomplete="off">
-
-      <button id="check">
-        Comprobar respuesta
-      </button>
-
-      <p id="feedback" aria-live="polite"></p>
-
-      <button id="next" hidden>
-        Siguiente →
-      </button>
-
-    </section>
-
-    <p>Aprende con tranquilidad.
-    Cada pequeño paso cuenta.</p>
-  `;
-
-  const $ = id => document.getElementById(id);
-
-  $("back").onclick = home;
-
-  $("word").onclick = () => speak(l[0]);
-
-  $("sentence").onclick = () => speak(l[2]);
-
-  $("check").onclick = () => {
-
-    const ok = correct($("answer").value, l);
-
-    $("feedback").textContent = ok
-      ? "¡Excelente! Lo estás haciendo bien."
-      : "Inténtalo sin presión. Pista: " +
-        l[5][0] + ". " + l[6];
-
-    $("next").hidden = !ok;
-
-  };
-
-  $("answer").oninput = () => {
-    $("next").hidden = true;
-    $("feedback").textContent = "";
-  };
-
-  $("answer").onkeydown = e => {
-    if (e.key === "Enter") {
-      $("check").click();
-    }
-  };
-
-  $("next").onclick = () => {
-
-    if (j + 1 < units[i][1].length) {
-      lesson(i, j + 1);
-    } else {
-      exam(i);
-    }
-
-  };
-
-  window.scrollTo(0, 0);
+function shuffle(a){
+a=[...a];
+for(let i=a.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
 }
 
-function exam(i) {
-
-  const questions = i < 0
-
-    ? units.flatMap(
-        (u, k) => u[1].slice(0, 3)
-        .map(l => ({l, k}))
-      )
-
-    : units[i][1].map(l => ({l, k: i}));
-
-  let j = 0;
-  let score = 0;
-  let mistakes = [];
-
-  function question() {
-
-    const {l, k} = questions[j];
-
-    app.innerHTML = `
-
-      <button id="back">← Menú principal</button>
-
-      <h2>${i < 0
-        ? "Evaluación final"
-        : "Evaluación de unidad"}</h2>
-
-      <p>Pregunta ${j + 1} de ${questions.length}</p>
-
-      <p>Sin límite de tiempo.
-      Respira y responde a tu ritmo.</p>
-
-      <progress
-        max="${questions.length}"
-        value="${j}">
-      </progress>
-
-      <section>
-
-        <label for="answer">
-          Traduce: ${l[4]}
-        </label>
-
-        <input id="answer"
-          placeholder="Escribe tu respuesta"
-          autocomplete="off">
-
-        <button id="submit">
-          Continuar →
-        </button>
-
-      </section>
-    `;
-
-    document.getElementById("back").onclick = home;
-
-    const answer = document.getElementById("answer");
-
-    document.getElementById("submit").onclick = () => {
-
-      if (!answer.value.trim()) return;
-
-      if (correct(answer.value, l)) {
-        score++;
-      } else {
-        mistakes.push({
-          l,
-          k,
-          a: answer.value
-        });
-      }
-
-      j++;
-
-      if (j < questions.length) {
-        question();
-      } else {
-        result();
-      }
-    };
-
-    answer.onkeydown = e => {
-      if (e.key === "Enter") {
-        document.getElementById("submit").click();
-      }
-    };
-  }
-
-  function result() {
-
-    const percentage = Math.round(
-      score / questions.length * 100
-    );
-
-    const key = i < 0 ? "final" : i;
-
-    best[key] = Math.max(
-      best[key] || 0, percentage
-    );
-
-    if (i >= 0 && percentage >= 70) {
-      done[i] = true;
-    }
-
-    save();
-
-    let message;
-
-    if (percentage >= 90) {
-      message = "¡Excelente!";
-    } else if (percentage >= 70) {
-      message = "¡Buen trabajo!";
-    } else {
-      message = "Lo estás haciendo bien.";
-    }
-
-    app.innerHTML = `
-
-      <h2>Tu resultado</h2>
-
-      <section>
-
-        <h1>${percentage}%</h1>
-
-        <progress
-          max="100"
-          value="${percentage}">
-        </progress>
-
-        <p>${score} de ${questions.length}
-        respuestas correctas.</p>
-
-        <h2>${message}</h2>
-
-        <p>${percentage >= 90
-          ? "Has demostrado un buen dominio de esta práctica."
-          : "Cada error es una oportunidad para aprender. Repasa los conceptos que necesites."}</p>
-
-        <p>Aprende sin presión, con tranquilidad
-        y a tu propio ritmo.</p>
-
-        <p>No importa cuánto tardes en aprender.
-        Lo importante es que nunca dejes de intentarlo.</p>
-
-      </section>
-
-      <button id="retry">
-        Repetir evaluación
-      </button>
-
-      <button id="home">
-        Menú principal
-      </button>
-
-    `;
-
-    document.getElementById("retry").onclick =
-      () => exam(i);
-
-    document.getElementById("home").onclick = home;
-
-    if (mistakes.length > 0) {
-
-      const heading = document.createElement("h2");
-      heading.textContent = "Repasa tus respuestas";
-      app.append(heading);
-
-      mistakes.forEach(({l, k, a}) => {
-
-        const section = document.createElement("section");
-
-        const question = document.createElement("h3");
-        question.textContent = l[4];
-
-        const yours = document.createElement("p");
-        yours.textContent = "Tu respuesta: " + a;
-
-        const expected = document.createElement("p");
-        expected.textContent =
-          "Respuesta esperada: " + l[5][0];
-
-        const explanation = document.createElement("p");
-        explanation.textContent = l[6];
-
-        const button = document.createElement("button");
-        button.textContent = "Repasar lección";
-
-        button.onclick = () => lesson(
-          k, units[k][1].indexOf(l)
-        );
-
-        section.append(
-          question,
-          yours,
-          expected,
-          explanation,
-          button
-        );
-
-        app.append(section);
-
-      });
-    }
-
-    window.scrollTo(0, 0);
-  }
-
-  question();
+function say(t,rate=1){
+if(!window.speechSynthesis){
+alert("Audio no disponible.");
+return;
+}
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(t);
+u.lang="en-US";
+u.rate=rate;
+speechSynthesis.speak(u);
+}
+
+function norm(t){
+return t.toLowerCase().trim().replace(/[’]/g,"'").replace(/[.,!?¿¡]/g,"").replace(/\s+/g," ");
+}
+
+function home(){
+app.replaceChildren();
+let h=el("section");
+h.className="hero";
+el("small","TU ACADEMIA GRATUITA",h);
+el("h1","Tu futuro comienza con una palabra.",h);
+el("p","Escucha, comprende y comunícate en inglés real. Elige tu nivel.",h);
+let g=el("div");
+g.className="grid";
+
+Object.keys(data).forEach(k=>{
+let c=card(g);
+let t=el("div",k,c);
+t.className="tag";
+el("h2",names[k],c);
+let n=data[k].filter((_,i)=>state.done[k+i]).length;
+el("p",n+" de "+data[k].length+" lecciones · "+(state.best[k]??"—")+(state.best[k]!=null?"% en examen":""),c);
+bar(n,data[k].length,c);
+btn("Explorar nivel",()=>level(k),c);
+});
+save();
+}
+
+function level(k){
+app.replaceChildren();
+btn("← Niveles",home,app,true);
+el("h1",k+" · "+names[k]);
+let g=el("div");
+g.className="grid";
+
+data[k].forEach(([title],i)=>{
+let c=card(g);
+el("h2",(i+1)+". "+title,c);
+el("p",state.done[k+i]?"★ Completada":"Practica a tu ritmo",c);
+btn("Estudiar",()=>study(k,i),c);
+});
+
+btn("Examen final",()=>start(k,-1));
+}
+
+function study(k,i){
+app.replaceChildren();
+btn("← Lecciones",()=>level(k),app,true);
+let [title,rows]=data[k][i];
+el("h1",title);
+let c=card();
+el("h2","Comprende y aprende",c);
+
+rows.forEach(([en,es,pr])=>{
+let w=el("div",undefined,c);
+w.className="word";
+let a=el("div",undefined,w);
+el("strong",en,a);
+el("p",es,a);
+if(pr)el("small","Pronunciación aproximada: "+pr,a);
+let b=el("div",undefined,w);
+btn("🔊 Normal",()=>say(en),b,true);
+btn("Lento",()=>say(en,.75),b,true);
+});
+
+el("p","Escucha y repite. Luego practica sin mirar las respuestas.");
+btn("Comenzar práctica",()=>start(k,i));
+}
+
+function start(k,i){
+let pool=i<0?data[k].flatMap(x=>x[1]):data[k][i][1];
+
+let qs=shuffle(pool.flatMap(r=>[0,1,2].map(type=>({r,type})))).slice(0,i<0?30:Math.min(10,pool.length*3));
+
+let j=0,score=0,miss=[];
+
+function show(){
+app.replaceChildren();
+btn("← Salir",()=>level(k),app,true);
+el("h2",i<0?"Examen final":"Práctica interactiva");
+el("p","Pregunta "+(j+1)+" de "+qs.length);
+bar(j,qs.length);
+
+let c=card();
+let {r,type}=qs[j];
+let [en,es]=r;
+let selected=[];
+let answer;
+let options;
+
+if(type===0){
+el("h2","Escribe en inglés",c);
+el("p",es,c);
+answer=el("input",undefined,c);
+answer.placeholder="Tu respuesta";
+answer.autocomplete="off";
+}else if(type===1){
+el("h2","Escucha y escribe",c);
+btn("🔊 Escuchar",()=>say(en),c);
+btn("Lento",()=>say(en,.75),c,true);
+answer=el("input",undefined,c);
+answer.placeholder="¿Qué escuchaste?";
+answer.autocomplete="off";
+}else{
+el("h2","Ordena las palabras",c);
+el("p",es,c);
+let line=el("p","",c);
+options=el("div",undefined,c);
+
+shuffle(en.split(" ")).forEach(w=>{
+let b=btn(w,()=>{
+selected.push(w);
+line.textContent=selected.join(" ");
+b.disabled=true;
+},options,true);
+});
+
+btn("Reiniciar palabras",()=>{
+selected=[];
+line.textContent="";
+options.querySelectorAll("button").forEach(b=>b.disabled=false);
+},c,true);
+}
+
+let feedback=el("p","",c);
+let checked=false;
+
+let next=btn("Comprobar",()=>{
+if(checked){
+j++;
+if(j<qs.length)show();
+else result();
+return;
+}
+
+let a=answer?answer.value:selected.join(" ");
+if(!a.trim())return;
+
+let ok=norm(a)===norm(en);
+if(ok)score++;
+else miss.push({a,en,es});
+
+checked=true;
+if(answer)answer.disabled=true;
+if(options)c.querySelectorAll("button").forEach(b=>b.disabled=true);
+
+next.disabled=false;
+feedback.textContent=i<0?"Respuesta registrada.":ok?"¡Excelente! ✨":"Sin presión. Respuesta esperada: "+en;
+feedback.className=ok&&i>=0?"good":"";
+next.textContent="Continuar";
+},c);
+
+if(answer)answer.onkeydown=e=>{
+if(e.key==="Enter")next.click();
+};
+}
+
+function result(){
+let pct=Math.round(score/qs.length*100);
+let key=i<0?k:k+i;
+let old=state.best[key]||0;
+state.best[key]=Math.max(old,pct);
+
+if(i>=0&&pct>=70&&!state.done[key]){
+state.done[key]=true;
+state.xp+=50;
+}
+
+save();
+app.replaceChildren();
+let c=card();
+
+el("h1",(pct>=70?"★ ":"")+pct+"%",c);
+el("h2",pct>=90?"¡Excelente!":pct>=70?"¡Buen trabajo!":"Lo estás haciendo bien.",c);
+el("p",score+" de "+qs.length+" respuestas correctas. Aprende con tranquilidad, a tu propio ritmo.",c);
+
+btn("Repetir con otras preguntas",()=>start(k,i),c);
+btn("Volver al nivel",()=>level(k),c,true);
+
+miss.forEach(m=>{
+let d=card();
+el("strong",m.es,d);
+el("p","Tu respuesta: "+m.a,d);
+el("p","Respuesta esperada: "+m.en,d);
+btn("🔊 Escuchar",()=>say(m.en),d,true);
+});
+}
+show();
 }
 
 home();
-
 </script>
 </body>
 </html>
