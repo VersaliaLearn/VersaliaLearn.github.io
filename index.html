@@ -1,16 +1,20 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Versalia Learn</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 body {
-  font-family: Arial, sans-serif;
-  background: #f0f5f3;
-  color: #183b35;
   margin: 0;
+  background: #eef5f2;
+  color: #173b32;
+  font: 17px system-ui, sans-serif;
 }
 header {
   background: #145c4c;
@@ -19,178 +23,376 @@ header {
   text-align: center;
 }
 main {
-  max-width: 650px;
+  max-width: 850px;
   margin: auto;
   padding: 20px;
 }
-.card {
+section {
   background: white;
-  padding: 25px;
-  border-radius: 20px;
-  box-shadow: 0 5px 20px #00000010;
+  padding: 22px;
+  border-radius: 16px;
+  margin: 12px 0;
+  box-shadow: 0 4px 15px #00000008;
 }
 button {
-  background: #16765e;
+  font: inherit;
+  background: #145c4c;
   color: white;
-  border: none;
-  padding: 14px 20px;
-  border-radius: 10px;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 16px;
+  margin: 5px;
   cursor: pointer;
-  font-size: 16px;
-  margin: 5px 0;
+}
+button:hover {
+  background: #20866e;
+}
+button:disabled {
+  opacity: .45;
 }
 input {
+  font: inherit;
   width: 100%;
-  padding: 15px;
-  border: 1px solid #aaa;
-  border-radius: 10px;
-  font-size: 16px;
+  padding: 14px;
+  border: 1px solid #81958c;
+  border-radius: 8px;
   margin: 12px 0;
 }
 progress {
   width: 100%;
   height: 18px;
-  accent-color: #16765e;
+  accent-color: #145c4c;
 }
 footer {
   text-align: center;
-  padding: 20px;
-  color: #60736b;
+  padding: 25px;
+  color: #52675e;
+}
+.unit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #d58c24;
 }
 </style>
 </head>
+
 <body>
 
 <header>
   <h1>Versalia Learn</h1>
   <p>Aprende inglés. Transforma tu vida.</p>
+  <p>Aprende sin presión y a tu propio ritmo.</p>
 </header>
 
-<main>
-  <h2>Nivel A1 · Principiante</h2>
-  <p>Unidad 1: Tus primeros verbos</p>
-  <progress id="progress" value="0" max="3"></progress>
-  <p id="status"></p>
-
-  <section class="card">
-    <h2 id="verb"></h2>
-    <p id="meaning"></p>
-
-    <div id="practice">
-      <button onclick="listen()">
-        🔊 Escuchar pronunciación
-      </button>
-
-      <h3>Comprende y aprende</h3>
-      <p id="example"></p>
-      <p id="translation"></p>
-      <p id="explanation"></p>
-
-      <button onclick="listenExample()">
-        🔊 Escuchar oración
-      </button>
-
-      <h3>Practica tu inglés</h3>
-      <p id="question"></p>
-
-      <input id="answer"
-        placeholder="Escribe en inglés"
-        autocomplete="off">
-
-      <button onclick="checkAnswer()">
-        Comprobar respuesta
-      </button>
-
-      <p id="feedback" aria-live="polite"></p>
-
-      <button id="next" onclick="nextLesson()" hidden>
-        Siguiente lección →
-      </button>
-    </div>
-  </section>
-
-  <button onclick="restart()">
-    Reiniciar unidad
-  </button>
-</main>
+<main id="app"></main>
 
 <footer>
-  Versalia Learn © 2026<br>
-  Educación gratuita para todos.
+  <strong>Versalia Learn © 2026</strong>
+  <p>Educación gratuita para todos.</p>
+  <p>Lo estás haciendo bien.</p>
 </footer>
 
 <script>
-const lessons = [
-  {
-    verb: "To be",
-    meaning: "Ser o estar",
-    example: "I am ready.",
-    translation: "Estoy listo.",
-    explanation: "Usamos I am para expresar quiénes somos o cómo estamos.",
-    question: "Traduce: Estoy cansado.",
-    answers: ["i am tired", "i'm tired"]
-  },
-  {
-    verb: "To have",
-    meaning: "Tener",
-    example: "I have a job.",
-    translation: "Tengo trabajo.",
-    explanation: "Usamos I have para expresar lo que tenemos.",
-    question: "Traduce: Tengo un teléfono.",
-    answers: ["i have a phone", "i have a cell phone", "i have a cellphone"]
-  },
-  {
-    verb: "To need",
-    meaning: "Necesitar",
-    example: "I need water.",
-    translation: "Necesito agua.",
-    explanation: "Usamos I need para expresar una necesidad.",
-    question: "Traduce: Necesito ayuda.",
-    answers: ["i need help"]
-  }
+
+const units = [
+
+["Saludos y presentaciones", [
+["Hello", "Hola",
+"Hello, how are you?",
+"Hola, ¿cómo estás?",
+"Hola",
+["hello", "hi"],
+"Hello y hi son saludos."],
+
+["My name is", "Me llamo",
+"My name is Ana.",
+"Me llamo Ana.",
+"Me llamo Ana",
+["my name is ana", "i am ana", "i'm ana"],
+"My name is sirve para presentar tu nombre."],
+
+["Nice to meet you", "Mucho gusto",
+"Nice to meet you.",
+"Mucho gusto.",
+"Mucho gusto",
+["nice to meet you", "pleased to meet you"],
+"Se utiliza cuando conoces a alguien."]
+]],
+
+["Números y pronunciación", [
+["One, two, three", "Uno, dos, tres",
+"I have two books.",
+"Tengo dos libros.",
+"Dos",
+["two"],
+"Two significa dos."],
+
+["Four, five, six", "Cuatro, cinco, seis",
+"I need five dollars.",
+"Necesito cinco dólares.",
+"Cinco",
+["five"],
+"Five significa cinco."],
+
+["Seven, eight, nine, ten",
+"Siete, ocho, nueve, diez",
+"It costs ten dollars.",
+"Cuesta diez dólares.",
+"Diez",
+["ten"],
+"Ten significa diez."]
+]],
+
+["Días y horas", [
+["Monday", "Lunes",
+"I work on Monday.",
+"Trabajo el lunes.",
+"Lunes",
+["monday"],
+"Los días llevan mayúscula en inglés."],
+
+["Today", "Hoy",
+"I work today.",
+"Trabajo hoy.",
+"Hoy",
+["today"],
+"Today significa hoy."],
+
+["Three o'clock", "Las tres en punto",
+"It is three o'clock.",
+"Son las tres en punto.",
+"Son las tres en punto",
+["it is three o'clock", "it's three o'clock"],
+"Usamos it is para indicar la hora."]
+]],
+
+["Verbos fundamentales", [
+["To be", "Ser o estar",
+"I am ready.",
+"Estoy listo.",
+"Estoy cansado",
+["i am tired", "i'm tired"],
+"I am expresa identidad o estado."],
+
+["To have", "Tener",
+"I have a job.",
+"Tengo trabajo.",
+"Tengo un teléfono",
+["i have a phone", "i have a cell phone",
+"i have a cellphone"],
+"Phone es singular y necesita un artículo."],
+
+["To need", "Necesitar",
+"I need water.",
+"Necesito agua.",
+"Necesito ayuda",
+["i need help"],
+"Help aquí es un sustantivo incontable."],
+
+["To want", "Querer",
+"I want coffee.",
+"Quiero café.",
+"Quiero agua",
+["i want water"],
+"Want expresa deseo."],
+
+["To go", "Ir",
+"I go home.",
+"Voy a casa.",
+"Voy a casa",
+["i go home", "i am going home",
+"i'm going home"],
+"Go home no necesita la palabra to."],
+
+["To work", "Trabajar",
+"I work here.",
+"Trabajo aquí.",
+"Trabajo aquí",
+["i work here"],
+"Con I usamos work sin s."]
+]],
+
+["Construir oraciones", [
+["I like", "Me gusta",
+"I like music.",
+"Me gusta la música.",
+"Me gusta la música",
+["i like music"],
+"I like expresa gustos."],
+
+["I don't know", "No sé",
+"I don't know.",
+"No sé.",
+"No sé",
+["i don't know", "i do not know"],
+"Don't equivale a do not."],
+
+["Can you help me?", "¿Puedes ayudarme?",
+"Can you help me?",
+"¿Puedes ayudarme?",
+"¿Puedes ayudarme?",
+["can you help me"],
+"Can va antes del sujeto en preguntas."]
+]],
+
+["Inglés para el trabajo", [
+["I am working", "Estoy trabajando",
+"I am working now.",
+"Estoy trabajando ahora.",
+"Estoy trabajando",
+["i am working", "i'm working"],
+"Am más un verbo terminado en ing expresa una acción en curso."],
+
+["I need a break", "Necesito un descanso",
+"I need a break.",
+"Necesito un descanso.",
+"Necesito un descanso",
+["i need a break"],
+"Break significa descanso en este contexto."],
+
+["What time do I start?",
+"¿A qué hora empiezo?",
+"What time do I start?",
+"¿A qué hora empiezo?",
+"¿A qué hora empiezo?",
+["what time do i start"],
+"What time sirve para preguntar la hora."]
+]],
+
+["Compras y dinero", [
+["How much is it?", "¿Cuánto cuesta?",
+"How much is it?",
+"¿Cuánto cuesta?",
+"¿Cuánto cuesta?",
+["how much is it", "how much does it cost"],
+"How much pregunta por el precio."],
+
+["Cash or card", "Efectivo o tarjeta",
+"I pay by card.",
+"Pago con tarjeta.",
+"Pago con tarjeta",
+["i pay by card", "i pay with a card"],
+"By card indica el medio de pago."],
+
+["Too expensive", "Demasiado caro",
+"It is too expensive.",
+"Es demasiado caro.",
+"Es demasiado caro",
+["it is too expensive", "it's too expensive"],
+"Too indica exceso."]
+]],
+
+["Pedir comida", [
+["I would like", "Me gustaría",
+"I would like a coffee.",
+"Me gustaría un café.",
+"Me gustaría un café",
+["i would like a coffee", "i'd like a coffee"],
+"Would like es una forma cortés de pedir."],
+
+["The menu, please", "El menú, por favor",
+"The menu, please.",
+"El menú, por favor.",
+"El menú, por favor",
+["the menu please", "menu please"],
+"Please significa por favor."],
+
+["The check, please", "La cuenta, por favor",
+"The check, please.",
+"La cuenta, por favor.",
+"La cuenta, por favor",
+["the check please", "the bill please",
+"check please", "bill please"],
+"Check se utiliza en restaurantes de Estados Unidos."]
+]],
+
+["Ayuda y direcciones", [
+["Where is", "Dónde está",
+"Where is the bathroom?",
+"¿Dónde está el baño?",
+"¿Dónde está el baño?",
+["where is the bathroom",
+"where's the bathroom",
+"where is the restroom",
+"where's the restroom"],
+"Where pregunta por un lugar."],
+
+["I am lost", "Estoy perdido",
+"I am lost.",
+"Estoy perdido.",
+"Estoy perdido",
+["i am lost", "i'm lost"],
+"Lost significa perdido."],
+
+["Turn left", "Gira a la izquierda",
+"Turn left.",
+"Gira a la izquierda.",
+"Gira a la izquierda",
+["turn left"],
+"Left significa izquierda."]
+]],
+
+["Conversaciones cotidianas", [
+["How are you?", "¿Cómo estás?",
+"How are you?",
+"¿Cómo estás?",
+"¿Cómo estás?",
+["how are you", "how are you doing"],
+"Es una pregunta habitual al saludar."],
+
+["I don't understand", "No entiendo",
+"I don't understand.",
+"No entiendo.",
+"No entiendo",
+["i don't understand", "i do not understand"],
+"Don't sirve para formar la negación."],
+
+["Could you repeat that?",
+"¿Podrías repetir eso?",
+"Could you repeat that?",
+"¿Podrías repetir eso?",
+"¿Podrías repetir eso?",
+["could you repeat that", "can you repeat that"],
+"Could you es una petición cortés."]
+]]
+
 ];
 
-const el = id => document.getElementById(id);
+const app = document.getElementById("app");
 
-let current = 0;
+let done = {};
+let best = {};
 
 try {
-  current = Number(localStorage.getItem("versaliaProgress")) || 0;
-} catch (e) {}
+  done = JSON.parse(
+    localStorage.getItem("versalia2done") || "{}"
+  ) || {};
 
-current = Math.max(0, Math.min(3, Math.floor(current)));
+  best = JSON.parse(
+    localStorage.getItem("versalia2best") || "{}"
+  ) || {};
+} catch(e) {}
 
-function loadLesson() {
-  el("progress").value = current;
-  el("status").textContent =
-    current + " de 3 lecciones completadas";
-
-  el("answer").value = "";
-  el("feedback").textContent = "";
-  el("next").hidden = true;
-
-  if (current >= lessons.length) {
-    el("verb").textContent = "¡Felicitaciones!";
-    el("meaning").textContent =
-      "Completaste tu primera unidad.";
-    el("practice").hidden = true;
-    return;
-  }
-
-  el("practice").hidden = false;
-  const lesson = lessons[current];
-
-  el("verb").textContent = lesson.verb;
-  el("meaning").textContent = lesson.meaning;
-  el("example").textContent = lesson.example;
-  el("translation").textContent = lesson.translation;
-  el("explanation").textContent = lesson.explanation;
-  el("question").textContent = lesson.question;
+function save() {
+  try {
+    localStorage.setItem(
+      "versalia2done", JSON.stringify(done)
+    );
+    localStorage.setItem(
+      "versalia2best", JSON.stringify(best)
+    );
+  } catch(e) {}
 }
 
 function speak(text) {
   if (!("speechSynthesis" in window)) {
-    el("feedback").textContent = "Audio no disponible.";
+    alert("Audio no disponible en este navegador.");
     return;
   }
 
@@ -199,68 +401,394 @@ function speak(text) {
   const voice = new SpeechSynthesisUtterance(text);
   voice.lang = "en-US";
   voice.rate = 0.8;
+
   speechSynthesis.speak(voice);
 }
 
-function listen() {
-  if (lessons[current]) {
-    speak(lessons[current].verb);
-  }
-}
-
-function listenExample() {
-  if (lessons[current]) {
-    speak(lessons[current].example);
-  }
-}
-
-function checkAnswer() {
-  if (!lessons[current]) return;
-
-  const answer = el("answer").value
+function norm(text) {
+  return text.toLowerCase()
     .trim()
-    .toLowerCase()
-    .replace(/[.!?]/g, "")
     .replace(/’/g, "'")
+    .replace(/[.,!?¿¡]/g, "")
     .replace(/\s+/g, " ");
-
-  const correct =
-    lessons[current].answers.includes(answer);
-
-  el("feedback").textContent = correct
-    ? "¡Excelente! Respuesta correcta."
-    : "Inténtalo nuevamente. Pista: " +
-      lessons[current].answers[0];
-
-  el("next").hidden = !correct;
 }
 
-function saveProgress() {
-  try {
-    localStorage.setItem("versaliaProgress", current);
-  } catch (e) {}
+function correct(answer, lesson) {
+  return lesson[5].some(
+    a => norm(a) === norm(answer)
+  );
 }
 
-function nextLesson() {
-  if (el("next").hidden || current >= lessons.length) return;
-  current++;
-  saveProgress();
-  loadLesson();
+function home() {
+
+  const completed = units.filter(
+    (u, i) => done[i]
+  ).length;
+
+  app.innerHTML = `
+    <h2>Nivel 0 · Inglés desde cero</h2>
+    <p>Bienvenido a tu camino de aprendizaje.</p>
+    <progress max="10" value="${completed}"></progress>
+    <p>${completed} de 10 unidades completadas</p>
+  `;
+
+  units.forEach((unit, i) => {
+
+    const section = document.createElement("section");
+    section.className = "unit";
+
+    const title = document.createElement("span");
+
+    title.textContent =
+      (i + 1) + ". " + unit[0] +
+      (done[i] ? " ✓" : "") +
+      (best[i] != null
+        ? " · Mejor examen: " + best[i] + "%"
+        : "");
+
+    const button = document.createElement("button");
+    button.textContent = "Estudiar";
+    button.onclick = () => lesson(i, 0);
+
+    section.append(title, button);
+    app.append(section);
+  });
+
+  const finalButton = document.createElement("button");
+
+  finalButton.textContent =
+    "Evaluación final · 30 preguntas";
+
+  finalButton.onclick = () => exam(-1);
+
+  app.append(finalButton);
+
+  if (best.final != null) {
+    const p = document.createElement("p");
+    p.textContent =
+      "Mejor evaluación final: " + best.final + "%";
+    app.append(p);
+  }
 }
 
-function restart() {
-  current = 0;
-  saveProgress();
-  loadLesson();
+function lesson(i, j) {
+
+  const l = units[i][1][j];
+
+  app.innerHTML = `
+    <button id="back">← Menú principal</button>
+
+    <h2>${units[i][0]}</h2>
+
+    <p>Lección ${j + 1} de ${units[i][1].length}</p>
+
+    <progress
+      max="${units[i][1].length}"
+      value="${j}">
+    </progress>
+
+    <section>
+
+      <h2>${l[0]}</h2>
+      <p>${l[1]}</p>
+
+      <button id="word">
+        🔊 Escuchar pronunciación
+      </button>
+
+      <h3>Comprende y aprende</h3>
+
+      <p><strong>${l[2]}</strong></p>
+      <p>${l[3]}</p>
+      <p>${l[6]}</p>
+
+      <button id="sentence">
+        🔊 Escuchar oración
+      </button>
+
+      <h3>Practica tu inglés</h3>
+
+      <label for="answer">
+        Traduce: ${l[4]}
+      </label>
+
+      <input id="answer"
+        placeholder="Escribe en inglés"
+        autocomplete="off">
+
+      <button id="check">
+        Comprobar respuesta
+      </button>
+
+      <p id="feedback" aria-live="polite"></p>
+
+      <button id="next" hidden>
+        Siguiente →
+      </button>
+
+    </section>
+
+    <p>Aprende con tranquilidad.
+    Cada pequeño paso cuenta.</p>
+  `;
+
+  const $ = id => document.getElementById(id);
+
+  $("back").onclick = home;
+
+  $("word").onclick = () => speak(l[0]);
+
+  $("sentence").onclick = () => speak(l[2]);
+
+  $("check").onclick = () => {
+
+    const ok = correct($("answer").value, l);
+
+    $("feedback").textContent = ok
+      ? "¡Excelente! Lo estás haciendo bien."
+      : "Inténtalo sin presión. Pista: " +
+        l[5][0] + ". " + l[6];
+
+    $("next").hidden = !ok;
+
+  };
+
+  $("answer").oninput = () => {
+    $("next").hidden = true;
+    $("feedback").textContent = "";
+  };
+
+  $("answer").onkeydown = e => {
+    if (e.key === "Enter") {
+      $("check").click();
+    }
+  };
+
+  $("next").onclick = () => {
+
+    if (j + 1 < units[i][1].length) {
+      lesson(i, j + 1);
+    } else {
+      exam(i);
+    }
+
+  };
+
+  window.scrollTo(0, 0);
 }
 
-el("answer").addEventListener("input", () => {
-  el("next").hidden = true;
-  el("feedback").textContent = "";
-});
+function exam(i) {
 
-loadLesson();
+  const questions = i < 0
+
+    ? units.flatMap(
+        (u, k) => u[1].slice(0, 3)
+        .map(l => ({l, k}))
+      )
+
+    : units[i][1].map(l => ({l, k: i}));
+
+  let j = 0;
+  let score = 0;
+  let mistakes = [];
+
+  function question() {
+
+    const {l, k} = questions[j];
+
+    app.innerHTML = `
+
+      <button id="back">← Menú principal</button>
+
+      <h2>${i < 0
+        ? "Evaluación final"
+        : "Evaluación de unidad"}</h2>
+
+      <p>Pregunta ${j + 1} de ${questions.length}</p>
+
+      <p>Sin límite de tiempo.
+      Respira y responde a tu ritmo.</p>
+
+      <progress
+        max="${questions.length}"
+        value="${j}">
+      </progress>
+
+      <section>
+
+        <label for="answer">
+          Traduce: ${l[4]}
+        </label>
+
+        <input id="answer"
+          placeholder="Escribe tu respuesta"
+          autocomplete="off">
+
+        <button id="submit">
+          Continuar →
+        </button>
+
+      </section>
+    `;
+
+    document.getElementById("back").onclick = home;
+
+    const answer = document.getElementById("answer");
+
+    document.getElementById("submit").onclick = () => {
+
+      if (!answer.value.trim()) return;
+
+      if (correct(answer.value, l)) {
+        score++;
+      } else {
+        mistakes.push({
+          l,
+          k,
+          a: answer.value
+        });
+      }
+
+      j++;
+
+      if (j < questions.length) {
+        question();
+      } else {
+        result();
+      }
+    };
+
+    answer.onkeydown = e => {
+      if (e.key === "Enter") {
+        document.getElementById("submit").click();
+      }
+    };
+  }
+
+  function result() {
+
+    const percentage = Math.round(
+      score / questions.length * 100
+    );
+
+    const key = i < 0 ? "final" : i;
+
+    best[key] = Math.max(
+      best[key] || 0, percentage
+    );
+
+    if (i >= 0 && percentage >= 70) {
+      done[i] = true;
+    }
+
+    save();
+
+    let message;
+
+    if (percentage >= 90) {
+      message = "¡Excelente!";
+    } else if (percentage >= 70) {
+      message = "¡Buen trabajo!";
+    } else {
+      message = "Lo estás haciendo bien.";
+    }
+
+    app.innerHTML = `
+
+      <h2>Tu resultado</h2>
+
+      <section>
+
+        <h1>${percentage}%</h1>
+
+        <progress
+          max="100"
+          value="${percentage}">
+        </progress>
+
+        <p>${score} de ${questions.length}
+        respuestas correctas.</p>
+
+        <h2>${message}</h2>
+
+        <p>${percentage >= 90
+          ? "Has demostrado un buen dominio de esta práctica."
+          : "Cada error es una oportunidad para aprender. Repasa los conceptos que necesites."}</p>
+
+        <p>Aprende sin presión, con tranquilidad
+        y a tu propio ritmo.</p>
+
+        <p>No importa cuánto tardes en aprender.
+        Lo importante es que nunca dejes de intentarlo.</p>
+
+      </section>
+
+      <button id="retry">
+        Repetir evaluación
+      </button>
+
+      <button id="home">
+        Menú principal
+      </button>
+
+    `;
+
+    document.getElementById("retry").onclick =
+      () => exam(i);
+
+    document.getElementById("home").onclick = home;
+
+    if (mistakes.length > 0) {
+
+      const heading = document.createElement("h2");
+      heading.textContent = "Repasa tus respuestas";
+      app.append(heading);
+
+      mistakes.forEach(({l, k, a}) => {
+
+        const section = document.createElement("section");
+
+        const question = document.createElement("h3");
+        question.textContent = l[4];
+
+        const yours = document.createElement("p");
+        yours.textContent = "Tu respuesta: " + a;
+
+        const expected = document.createElement("p");
+        expected.textContent =
+          "Respuesta esperada: " + l[5][0];
+
+        const explanation = document.createElement("p");
+        explanation.textContent = l[6];
+
+        const button = document.createElement("button");
+        button.textContent = "Repasar lección";
+
+        button.onclick = () => lesson(
+          k, units[k][1].indexOf(l)
+        );
+
+        section.append(
+          question,
+          yours,
+          expected,
+          explanation,
+          button
+        );
+
+        app.append(section);
+
+      });
+    }
+
+    window.scrollTo(0, 0);
+  }
+
+  question();
+}
+
+home();
+
 </script>
-
 </body>
 </html>
