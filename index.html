@@ -3,632 +3,716 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Versalia Learn</title>
+<title>Crazy Rider 0.3</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font:17px system-ui;color:#173b36;background:#eff7f5}
-header{background:linear-gradient(125deg,#073e36,#087e70);color:white;padding:24px max(5vw,20px)}
-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-main{max-width:1050px;margin:auto;padding:24px}
-h1{font-size:clamp(30px,5vw,54px);margin:18px 0}
-h2{margin-top:8px}
-.hero{padding:30px;background:linear-gradient(120deg,#d8f5e9,#fff6d9);border-radius:26px;margin-bottom:24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.card{background:white;border:1px solid #dcebe5;border-radius:20px;padding:20px;box-shadow:0 8px 25px #164b4010;margin-bottom:12px}
-.tag{color:#087e70;font-weight:800;font-size:24px}
-button{font:inherit;border:0;border-radius:12px;background:#087e70;color:white;padding:12px 18px;cursor:pointer;margin:4px}
-button:hover{background:#075b51}
-button.alt{background:#e0f2eb;color:#124c40}
-button:focus-visible,input:focus-visible{outline:3px solid #bd8a20}
-input{width:100%;font:inherit;padding:14px;border:1px solid #a9c8bd;border-radius:12px;margin:12px 0}
-progress{width:100%;accent-color:#087e70;height:15px}
-small{color:#55746c}
-.good{color:#087e70;font-weight:bold}
-.word{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #e5efeb;padding:12px 0}
-.word:last-child{border:0}
-footer{text-align:center;padding:24px;color:#55746c}
-button[disabled]{opacity:.5}
-[hidden]{display:none!important}
+body{margin:0;overflow:hidden;font:16px Arial;background:#222;touch-action:none}
+canvas{display:block}
+#hud{position:absolute;top:12px;left:12px;background:#172027dd;color:white;padding:15px;border-radius:8px}
+#controls{position:absolute;bottom:20px;left:15px;right:15px;display:flex;justify-content:space-between}
+button{padding:18px;background:#20252bdd;color:white;border:1px solid #aaa;border-radius:12px;font-size:20px;touch-action:none}
 </style>
 </head>
 <body>
-<header>
-<nav>
-<strong>✦ VERSALIA LEARN</strong>
-<span id="xp"></span>
-<button class="alt" onclick="home()">Inicio</button>
-</nav>
-</header>
-<main id="app"></main>
-<footer>Educación gratuita · Aprende sin presión, a tu propio ritmo.</footer>
-<script>
-const data={
-"A1":[
-["Saludos naturales",[
-["Hey!","¡Hola!","jéi"],
-["How's it going?","¿Cómo va todo?","jáuz it góuin"],
-["I'm good, thanks.","Estoy bien, gracias.","aim gud, zanks"],
-["What's up?","¿Qué tal?","uats ap"]
-]],
-["Conocer gente",[
-["What's your name?","¿Cómo te llamas?","uats yor néim"],
-["I'm Alex.","Soy Alex.","aim áleks"],
-["Nice to meet you.","Mucho gusto.","nais tu mít yu"],
-["Where are you from?","¿De dónde eres?","uér ar yu from"]
-]],
-["Números",[
-["One","Uno","uan"],
-["Two","Dos","tú"],
-["Three","Tres","zrí"],
-["Four","Cuatro","for"],
-["Five","Cinco","faiv"],
-["Six","Seis","siks"],
-["Seven","Siete","séven"],
-["Eight","Ocho","eit"],
-["Nine","Nueve","nain"],
-["Ten","Diez","ten"]
-]],
-["Días",[
-["Monday","Lunes","mándei"],
-["Tuesday","Martes","túsdei"],
-["Wednesday","Miércoles","uénsdei"],
-["Thursday","Jueves","zérsdei"],
-["Friday","Viernes","fráidei"],
-["Saturday","Sábado","sáterdei"],
-["Sunday","Domingo","sándei"]
-]],
-["Horas",[
-["It's one thirty.","Es la una y media.","its uan zérti"],
-["It's two o'clock.","Son las dos en punto.","its tú oklók"],
-["It's three thirty.","Son las tres y media.","its zrí zérti"],
-["One p.m.","Una de la tarde","uan pí em"],
-["One a.m.","Una de la madrugada","uan éi em"]
-]],
-["Necesidades",[
-["I need help.","Necesito ayuda.","ai níd jelp"],
-["I'm hungry.","Tengo hambre.","aim jángri"],
-["I'm thirsty.","Tengo sed.","aim zérsti"],
-["I need a break.","Necesito un descanso.","ai níd a breik"]
-]],
-["Familia y amigos",[
-["This is my friend.","Este es mi amigo.","dis is mai frend"],
-["I have a brother.","Tengo un hermano.","ai jav a bráder"],
-["Are you free today?","¿Estás libre hoy?","ar yu frí tudéi"],
-["Let's hang out.","Pasemos el rato.","lets jang aut"]
-]],
-["Comida",[
-["Can I get a coffee?","¿Me da un café?","kan ai get a cófi"],
-["For here, please.","Para comer aquí, por favor.","for jír plís"],
-["To go, please.","Para llevar, por favor.","tu góu plís"],
-["That's all, thanks.","Eso es todo, gracias.","dats ol zanks"]
-]],
-["Direcciones",[
-["Where's the restroom?","¿Dónde está el baño?","uérz de réstrum"],
-["Turn right.","Gira a la derecha.","tern rait"],
-["Go straight.","Sigue derecho.","góu streit"],
-["It's over there.","Está por allá.","its óuver der"]
-]],
-["En el trabajo",[
-["I'm ready.","Estoy listo.","aim rédi"],
-["What time do I start?","¿A qué hora empiezo?","uat taim du ai start"],
-["I work on Monday.","Trabajo el lunes.","ai uérk on mándei"],
-["See you tomorrow.","Hasta mañana.","sí yu tumórou"]
-]]
-],
-"A2":[
-["Charla casual",[
-["Pretty good. How about you?","Bastante bien. ¿Y tú?","príti gud jau abáut yu"],
-["Not much. Just working.","No mucho. Solo trabajando.","nat mach yast uérkin"],
-["How was your weekend?","¿Qué tal tu fin de semana?","jau uas yor uíkend"]
-]],
-["Planes",[
-["Are you doing anything tonight?","¿Vas a hacer algo esta noche?","ar yu dúin énizing tunáit"],
-["I'm going to stay home.","Me voy a quedar en casa.","aim góuin tu stei jóum"],
-["Sounds good to me.","Me parece bien.","saunds gud tu mí"]
-]],
-["Compras",[
-["Do you have this in a medium?","¿Tiene esto en talla mediana?","du yu jav dis in a mídium"],
-["Can I try it on?","¿Puedo probármelo?","kan ai trai it on"],
-["I'd like to return this.","Quisiera devolver esto.","aid laik tu ritérn dis"]
-]],
-["Transporte",[
-["Does this bus go downtown?","¿Este autobús va al centro?","daz dis bas góu dáuntaun"],
-["Where do I get off?","¿Dónde me bajo?","uér du ai get of"],
-["I missed my train.","Perdí mi tren.","ai mist mai trein"]
-]],
-["Restaurante",[
-["Could I get the check?","¿Me trae la cuenta?","kud ai get de chek"],
-["Can we split the bill?","¿Podemos dividir la cuenta?","kan ui split de bil"],
-["I'd like it without onions.","Lo quisiera sin cebolla.","aid laik it uidáut ánions"]
-]],
-["Trabajo",[
-["Could you cover my shift?","¿Podrías cubrir mi turno?","kud yu káver mai shift"],
-["I'm running a little late.","Voy un poco tarde.","aim ránin a lítel leit"],
-["I'll be there in ten minutes.","Estaré allí en diez minutos.","ail bi der in ten mínits"]
-]],
-["Experiencias",[
-["I went out with friends.","Salí con amigos.","ai uent aut uid frends"],
-["We had a great time.","Lo pasamos muy bien.","ui jad a greit taim"],
-["I've never been there.","Nunca he estado allí.","aiv néver bin der"]
-]],
-["Salud cotidiana",[
-["I don't feel well.","No me siento bien.","ai dont fil uel"],
-["I'd like to make an appointment.","Quisiera hacer una cita.","aid laik tu meik an apóintment"],
-["My throat hurts.","Me duele la garganta.","mai zróut jerts"]
-]],
-["Pedir aclaraciones",[
-["Could you say that again?","¿Podrías decirlo otra vez?","kud yu sei dat aguén"],
-["What do you mean?","¿Qué quieres decir?","uat du yu mín"],
-["Could you speak more slowly?","¿Podrías hablar más despacio?","kud yu spík mor slóuli"]
-]],
-["Invitaciones",[
-["Do you want to grab lunch?","¿Quieres ir a almorzar?","du yu uant tu grab lanch"],
-["Maybe some other time.","Quizá en otra ocasión.","méibi sam áder taim"],
-["Let me know.","Avísame.","let mi nóu"]
-]]
-],
-  "B1":[
-["Entrevistas",[
-["I've been working here for two years.","Llevo dos años trabajando aquí.",""],
-["I'm looking for a new challenge.","Busco un nuevo reto.",""],
-["I'm comfortable working under pressure.","Me siento cómodo trabajando bajo presión.",""]
-]],
-["Resolver problemas",[
-["There seems to be a mistake.","Parece que hay un error.",""],
-["Could we figure this out together?","¿Podríamos resolverlo juntos?",""],
-["I was hoping for a different solution.","Esperaba una solución diferente.",""]
-]],
-["Contar experiencias",[
-["By the time I arrived, they had left.","Cuando llegué, ya se habían ido.",""],
-["I used to work nights.","Antes trabajaba de noche.",""],
-["It turned out better than I expected.","Resultó mejor de lo que esperaba.",""]
-]],
-["Opiniones",[
-["I see your point, but I disagree.","Entiendo tu punto, pero no estoy de acuerdo.",""],
-["As far as I know, that's true.","Hasta donde sé, eso es cierto.",""],
-["It depends on the situation.","Depende de la situación.",""]
-]],
-["Conversaciones",[
-["If I were you, I'd ask first.","Si fuera tú, preguntaría primero.",""],
-["Let's keep in touch.","Sigamos en contacto.",""],
-["I didn't mean to interrupt.","No quería interrumpir.",""]
-]],
-["En el médico",[
-["I have been feeling dizzy lately.","Últimamente me he sentido mareado.",""],
-["How long has this been going on?","¿Desde cuándo ocurre esto?",""],
-["It gets worse when I stand up.","Empeora cuando me pongo de pie.",""]
-]],
-["Vivienda",[
-["Is the rent due on the first?","¿Se paga el alquiler el día primero?",""],
-["The heater stopped working.","La calefacción dejó de funcionar.",""],
-["Could you send someone to fix it?","¿Podría enviar a alguien a repararlo?",""]
-]],
-["Llamadas",[
-["May I ask who is calling?","¿Puedo preguntar quién llama?",""],
-["Could you leave a message?","¿Podría dejar un mensaje?",""],
-["I will get back to you shortly.","Te responderé en breve.",""]
-]],
-["Imprevistos",[
-["My car broke down on the way.","Mi auto se averió en el camino.",""],
-["I might be a little late.","Puede que llegue un poco tarde.",""],
-["Thanks for being understanding.","Gracias por comprender.",""]
-]],
-["Metas",[
-["I am hoping to improve my English.","Espero mejorar mi inglés.",""],
-["I have made a lot of progress.","He progresado mucho.",""],
-["I still have a lot to learn.","Todavía tengo mucho que aprender.",""]
-]]
-],
-  "B2":[
-["Matices",[
-["That's not necessarily the case.","No necesariamente es así.",""],
-["I wouldn't go that far.","No llegaría a tanto.",""],
-["There's more to it than that.","Hay más de fondo que eso.",""]
-]],
-["Negociación",[
-["Could we meet halfway?","¿Podríamos llegar a un punto medio?",""],
-["I'm willing to reconsider.","Estoy dispuesto a reconsiderarlo.",""],
-["That might be a deal breaker.","Eso podría impedir el acuerdo.",""]
-]],
-["Expresiones",[
-["Let's get the ball rolling.","Pongamos esto en marcha.",""],
-["I'm on the fence about it.","Estoy indeciso al respecto.",""],
-["We need to get on the same page.","Necesitamos ponernos de acuerdo.",""]
-]],
-["Hipótesis",[
-["Had I known, I would have called.","De haberlo sabido, habría llamado.",""],
-["It might have been a misunderstanding.","Podría haber sido un malentendido.",""],
-["We could have handled it differently.","Podríamos haberlo manejado de otra manera.",""]
-]],
-["Debate",[
-["The benefits outweigh the drawbacks.","Los beneficios superan las desventajas.",""],
-["That raises a valid concern.","Eso plantea una preocupación válida.",""],
-["Let's look at the bigger picture.","Veamos el panorama general.",""]
-]],
-["Reuniones",[
-["Could we circle back to that later?","¿Podríamos retomar eso más tarde?",""],
-["We are running behind schedule.","Vamos retrasados.",""],
-["Let us prioritize the urgent tasks.","Demos prioridad a las tareas urgentes.",""]
-]],
-["Conflictos",[
-["I can see why you are frustrated.","Entiendo por qué estás frustrado.",""],
-["That was not my intention.","Esa no era mi intención.",""],
-["How can we make things right?","¿Cómo podemos arreglar las cosas?",""]
-]],
-["Noticias",[
-["The report sheds light on the issue.","El informe esclarece el asunto.",""],
-["The figures should be interpreted cautiously.","Las cifras deben interpretarse con cautela.",""],
-["The situation is still unfolding.","La situación sigue desarrollándose.",""]
-]],
-["Relaciones",[
-["I need some time to think things through.","Necesito tiempo para reflexionar.",""],
-["I appreciate your honesty.","Aprecio tu sinceridad.",""],
-["We seem to have grown apart.","Parece que nos hemos distanciado.",""]
-]],
-["Decisiones",[
-["We should weigh our options.","Deberíamos sopesar nuestras opciones.",""],
-["It is worth taking the risk.","Vale la pena correr el riesgo.",""],
-["I would rather play it safe.","Preferiría ir a lo seguro.",""]
-]]
-],
-  "C1":[
-["Comunicación profesional",[
-["I'd appreciate some clarification on that point.","Agradecería una aclaración sobre ese punto.",""],
-["We need to account for unforeseen circumstances.","Debemos tener en cuenta circunstancias imprevistas.",""],
-["I'll follow up once we've reached a decision.","Daré seguimiento cuando hayamos tomado una decisión.",""]
-]],
-["Diplomacia",[
-["I wouldn't want to undermine your efforts.","No quisiera menoscabar tus esfuerzos.",""],
-["With all due respect, I have reservations.","Con todo respeto, tengo reservas.",""],
-["Perhaps we could revisit the issue later.","Quizá podríamos retomar el asunto más adelante.",""]
-]],
-["Argumentación",[
-["The evidence is far from conclusive.","La evidencia dista de ser concluyente.",""],
-["That assumption warrants further scrutiny.","Esa suposición merece un examen más detenido.",""],
-["Correlation does not imply causation.","La correlación no implica causalidad.",""]
-]],
-["Registro",[
-["Let's touch base next week.","Pongámonos en contacto la próxima semana.",""],
-["I regret to inform you of the delay.","Lamento informarle del retraso.",""],
-["Your feedback would be greatly appreciated.","Agradeceríamos mucho sus comentarios.",""]
-]],
-["Comprensión",[
-["The proposal hinges on public support.","La propuesta depende del apoyo público.",""],
-["The implications are not immediately apparent.","Las implicaciones no son evidentes de inmediato.",""],
-["The outcome remains to be seen.","El resultado está por verse.",""]
-]],
-["Presentaciones",[
-["Let me elaborate on that point.","Permítanme desarrollar ese punto.",""],
-["The findings highlight a recurring pattern.","Los hallazgos destacan un patrón recurrente.",""],
-["This brings us to our next consideration.","Esto nos lleva a nuestra siguiente consideración.",""]
-]],
-["Retroalimentación",[
-["There is considerable room for improvement.","Hay un margen considerable de mejora.",""],
-["Your approach has several merits.","Tu enfoque tiene varios méritos.",""],
-["I would encourage you to refine the proposal.","Te animaría a perfeccionar la propuesta.",""]
-]],
-["Incertidumbre",[
-["The extent of the impact remains unclear.","El alcance del impacto sigue sin estar claro.",""],
-["We cannot rule out alternative explanations.","No podemos descartar explicaciones alternativas.",""],
-["The evidence lends support to this hypothesis.","La evidencia respalda esta hipótesis.",""]
-]],
-["Escritura formal",[
-["Please find the revised document attached.","Adjunto encontrará el documento revisado.",""],
-["We apologize for any inconvenience caused.","Lamentamos cualquier inconveniente ocasionado.",""],
-["Should you require assistance, please contact us.","Si necesita ayuda, comuníquese con nosotros.",""]
-]],
-["Pensamiento crítico",[
-["We should challenge our own assumptions.","Deberíamos cuestionar nuestras propias suposiciones.",""],
-["The issue requires a nuanced approach.","El asunto requiere un enfoque matizado.",""],
-["There is no straightforward solution.","No existe una solución sencilla.",""]
-]]
-],
-  "C2":[
-["Ironía y contexto",[
-["Well, that went swimmingly.","Bueno, eso salió de maravilla.",""],
-["That's putting it mildly.","Eso es decirlo suavemente.",""],
-["So much for a quiet evening.","Adiós a la idea de una noche tranquila.",""]
-]],
-["Precisión",[
-["The distinction is subtle yet consequential.","La distinción es sutil pero trascendente.",""],
-["His remarks were deliberately ambiguous.","Sus comentarios fueron deliberadamente ambiguos.",""],
-["The claim is misleading by omission.","La afirmación induce a error por omisión.",""]
-]],
-["Persuasión",[
-["The argument rests on a false premise.","El argumento se basa en una premisa falsa.",""],
-["The apparent contradiction is easily reconciled.","La aparente contradicción se concilia fácilmente.",""],
-["That conclusion does not withstand scrutiny.","Esa conclusión no resiste un examen riguroso.",""]
-]],
-["Lenguaje figurado",[
-["We're treading on thin ice.","Estamos en terreno peligroso.",""],
-["It's a double-edged sword.","Es un arma de doble filo.",""],
-["That opens a whole can of worms.","Eso desencadena muchos problemas.",""]
-]],
-["Síntesis",[
-["The issue defies a straightforward explanation.","El asunto no admite una explicación sencilla.",""],
-["These perspectives are not mutually exclusive.","Estas perspectivas no son mutuamente excluyentes.",""],
-["The nuance gets lost in translation.","El matiz se pierde en la traducción.",""]
-]],
-["Humor seco",[
-["Well, that was certainly unexpected.","Bueno, eso sí que fue inesperado.",""],
-["What could possibly go wrong?","¿Qué podría salir mal?",""],
-["I suppose we can call that progress.","Supongo que podemos llamar a eso progreso.",""]
-]],
-["Ambigüedad",[
-["The wording leaves much to interpretation.","La redacción deja mucho a la interpretación.",""],
-["His response was conspicuously evasive.","Su respuesta fue notablemente evasiva.",""],
-["The statement admits of several readings.","La declaración admite varias interpretaciones.",""]
-]],
-["Crítica",[
-["The reasoning is internally inconsistent.","El razonamiento es internamente incoherente.",""],
-["The analogy breaks down under closer examination.","La analogía falla al examinarla más detenidamente.",""],
-["The author glosses over a crucial distinction.","El autor pasa por alto una distinción crucial.",""]
-]],
-["Mediación",[
-["Both parties have legitimate grievances.","Ambas partes tienen quejas legítimas.",""],
-["We must distinguish intent from impact.","Debemos distinguir la intención del impacto.",""],
-["A compromise need not entail capitulation.","Un compromiso no tiene por qué implicar capitulación.",""]
-]],
-["Estilo y retórica",[
-["The phrase carries an unmistakable undertone of contempt.","La frase transmite un inconfundible matiz de desprecio.",""],
-["The passage juxtaposes hope and disillusionment.","El pasaje contrapone esperanza y desilusión.",""],
-["The conclusion is deliberately understated.","La conclusión es deliberadamente moderada.",""]
-]]
-]};
-  
-const names={A1:"Desde cero",A2:"Inglés cotidiano",B1:"Intermedio",B2:"Intermedio avanzado",C1:"Avanzado",C2:"Dominio avanzado"};
-const app=document.getElementById("app");
-let state={done:{},best:{},xp:0};
 
-try{
-let s=JSON.parse(localStorage.getItem("versalia3")||"null");
-if(s)state=s;
-}catch(e){}
+<div id="hud">
+<b>CRAZY RIDER 0.3</b><br>
+<span id="stats">Cargando...</span><br>
+<small>WASD / flechas / espacio / mando</small>
+</div>
 
-function save(){
-try{
-localStorage.setItem("versalia3",JSON.stringify(state));
-}catch(e){}
-document.getElementById("xp").textContent="✦ "+state.xp+" XP";
-}
+<div id="controls">
+<div>
+<button data-k="a">◀</button>
+<button data-k="d">▶</button>
+</div>
+<div>
+<button data-k="s">▼</button>
+<button data-k="w">▲</button>
+<button data-k=" ">Salto</button>
+</div>
+</div>
 
-function el(tag,text,parent=app){
-let e=document.createElement(tag);
-if(text!==undefined)e.textContent=text;
-parent.append(e);
-return e;
-}
+<script type="module">
 
-function btn(text,fn,parent=app,alt=false){
-let b=el("button",text,parent);
-b.onclick=fn;
-if(alt)b.className="alt";
-return b;
-}
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-function card(parent=app){
-let c=el("section",undefined,parent);
-c.className="card";
-return c;
-}
+const scene=new T.Scene();
+scene.background=new T.Color(0xa8b9c7);
+scene.fog=new T.FogExp2(0xa8b9c7,.008);
 
-function bar(n,max,parent=app){
-let p=el("progress",undefined,parent);
-p.max=max;
-p.value=n;
-}
+const camera=new T.PerspectiveCamera(
+65,innerWidth/innerHeight,.1,450
+);
 
-function shuffle(a){
-a=[...a];
-for(let i=a.length-1;i>0;i--){
-let j=Math.floor(Math.random()*(i+1));
-[a[i],a[j]]=[a[j],a[i]];
-}
-return a;
-}
+const r=new T.WebGLRenderer({antialias:true});
+r.setSize(innerWidth,innerHeight);
+r.setPixelRatio(Math.min(devicePixelRatio,1.5));
+r.shadowMap.enabled=true;
+r.shadowMap.type=T.PCFSoftShadowMap;
+document.body.append(r.domElement);
 
-function say(t,rate=1){
-if(!window.speechSynthesis){
-alert("Audio no disponible.");
-return;
-}
-speechSynthesis.cancel();
-let u=new SpeechSynthesisUtterance(t);
-u.lang="en-US";
-u.rate=rate;
-speechSynthesis.speak(u);
-}
+// ILUMINACION
 
-function norm(t){
-return t.toLowerCase().trim().replace(/[’]/g,"'").replace(/[.,!?¿¡]/g,"").replace(/\s+/g," ");
-}
+scene.add(new T.HemisphereLight(
+0xdcecff,0x77715f,2
+));
 
-function home(){
-app.replaceChildren();
-let h=el("section");
-h.className="hero";
-el("small","TU ACADEMIA GRATUITA",h);
-el("h1","Tu futuro comienza con una palabra.",h);
-el("p","Escucha, comprende y comunícate en inglés real. Elige tu nivel.",h);
-let g=el("div");
-g.className="grid";
+const sun=new T.DirectionalLight(0xffe1b5,3);
+sun.position.set(-25,45,15);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
 
-Object.keys(data).forEach(k=>{
-let c=card(g);
-let t=el("div",k,c);
-t.className="tag";
-el("h2",names[k],c);
-let n=data[k].filter((_,i)=>state.done[k+i]).length;
-el("p",n+" de "+data[k].length+" lecciones · "+(state.best[k]??"—")+(state.best[k]!=null?"% en examen":""),c);
-bar(n,data[k].length,c);
-btn("Explorar nivel",()=>level(k),c);
-});
-save();
-}
-
-function level(k){
-app.replaceChildren();
-btn("← Niveles",home,app,true);
-el("h1",k+" · "+names[k]);
-let g=el("div");
-g.className="grid";
-
-data[k].forEach(([title],i)=>{
-let c=card(g);
-el("h2",(i+1)+". "+title,c);
-el("p",state.done[k+i]?"★ Completada":"Practica a tu ritmo",c);
-btn("Estudiar",()=>study(k,i),c);
+Object.assign(sun.shadow.camera,{
+left:-55,right:55,top:55,bottom:-55,far:130
 });
 
-btn("Examen final",()=>start(k,-1));
+scene.add(sun);
+
+// TEXTURAS
+
+function tex(base){
+const c=document.createElement('canvas');
+c.width=c.height=256;
+const g=c.getContext('2d');
+g.fillStyle=base;
+g.fillRect(0,0,256,256);
+
+for(let i=0;i<18000;i++){
+g.fillStyle=Math.random()<.5?
+'#ffffff12':'#00000018';
+
+g.fillRect(
+Math.random()*256,
+Math.random()*256,2,2
+);
 }
 
-function study(k,i){
-app.replaceChildren();
-btn("← Lecciones",()=>level(k),app,true);
-let [title,rows]=data[k][i];
-el("h1",title);
-let c=card();
-el("h2","Comprende y aprende",c);
-
-rows.forEach(([en,es,pr])=>{
-let w=el("div",undefined,c);
-w.className="word";
-let a=el("div",undefined,w);
-el("strong",en,a);
-el("p",es,a);
-if(pr)el("small","Pronunciación aproximada: "+pr,a);
-let b=el("div",undefined,w);
-btn("🔊 Normal",()=>say(en),b,true);
-btn("Lento",()=>say(en,.75),b,true);
-});
-
-el("p","Escucha y repite. Luego practica sin mirar las respuestas.");
-btn("Comenzar práctica",()=>start(k,i));
+const t=new T.CanvasTexture(c);
+t.colorSpace=T.SRGBColorSpace;
+t.wrapS=t.wrapT=T.RepeatWrapping;
+return t;
 }
 
-function start(k,i){
-let pool=i<0?data[k].flatMap(x=>x[1]):data[k][i][1];
+const asphalt=tex('#494b4d');
+asphalt.repeat.set(30,30);
+const concrete=tex('#a5a29b');
 
-let qs=shuffle(pool.flatMap(r=>[0,1,2].map(type=>({r,type})))).slice(0,i<0?30:Math.min(10,pool.length*3));
+function mesh(geo,col,x,y,z,p=scene,map=null){
+const m=new T.Mesh(
+geo,
+new T.MeshStandardMaterial({color:col,map})
+);
 
-let j=0,score=0,miss=[];
+m.position.set(x,y,z);
+m.castShadow=true;
+m.receiveShadow=true;
+p.add(m);
+return m;
+}
 
-function show(){
-app.replaceChildren();
-btn("← Salir",()=>level(k),app,true);
-el("h2",i<0?"Examen final":"Práctica interactiva");
-el("p","Pregunta "+(j+1)+" de "+qs.length);
-bar(j,qs.length);
+function box(w,h,d,col,x,y,z,p=scene,map=null){
+return mesh(
+new T.BoxGeometry(w,h,d),
+col,x,y,z,p,map
+);
+}
 
-let c=card();
-let {r,type}=qs[j];
-let [en,es]=r;
-let selected=[];
-let answer;
-let options;
+// MAPA DE 600 X 600 METROS
 
-if(type===0){
-el("h2","Escribe en inglés",c);
-el("p",es,c);
-answer=el("input",undefined,c);
-answer.placeholder="Tu respuesta";
-answer.autocomplete="off";
-}else if(type===1){
-el("h2","Escucha y escribe",c);
-btn("🔊 Escuchar",()=>say(en),c);
-btn("Lento",()=>say(en,.75),c,true);
-answer=el("input",undefined,c);
-answer.placeholder="¿Qué escuchaste?";
-answer.autocomplete="off";
+box(600,.2,600,0xffffff,0,-.1,0,scene,asphalt);
+
+const obstacles=[];
+const pedestrians=[];
+const roads=[-240,-160,-80,0,80,160,240];
+
+// CALLES
+
+for(const x of roads){
+for(let z=-285;z<290;z+=9){
+
+if(roads.every(v=>Math.abs(v-z)>10)){
+box(.15,.025,4,0xe8cc75,x,.02,z);
+box(4,.025,.15,0xe8cc75,z,.02,x);
+}
+
+}
+}
+
+// ARBOLES
+
+function tree(x,z){
+
+mesh(
+new T.CylinderGeometry(.25,.35,3,7),
+0x73513b,x,1.5,z
+);
+
+mesh(
+new T.IcosahedronGeometry(2.2,1),
+0x4d7942,x,4,z
+);
+
+}
+
+// CIUDAD Y EDIFICIOS
+
+for(let i=0;i<6;i++){
+for(let j=0;j<6;j++){
+
+const x=roads[i]+40;
+const z=roads[j]+40;
+
+box(62,.24,62,0xffffff,x,.12,z,scene,concrete);
+
+// PARQUE BMX
+
+if(i===3&&j===2){
+
+box(55,.12,55,0x72964e,x,.3,z);
+
+for(let k=-20;k<=20;k+=10){
+tree(x+k,z-24);
+tree(x+k,z+24);
+}
+
+for(let k=-1;k<=1;k++){
+
+const ramp=box(
+7,.3,9,0x9b8064,x+k*15,1,z
+);
+
+ramp.rotation.x=.22;
+
+}
+
 }else{
-el("h2","Ordena las palabras",c);
-el("p",es,c);
-let line=el("p","",c);
-options=el("div",undefined,c);
 
-shuffle(en.split(" ")).forEach(w=>{
-let b=btn(w,()=>{
-selected.push(w);
-line.textContent=selected.join(" ");
-b.disabled=true;
-},options,true);
+for(let u of [-15,15]){
+for(let v of [-15,15]){
+
+const h=i<3?
+4+Math.random()*5:
+10+Math.random()*17;
+
+const X=x+u;
+const Z=z+v;
+
+box(
+22,h,22,
+[0xc5b5a1,0x9faaa9,0xb68d75][(i+j)%3],
+X,h/2+.24,Z
+);
+
+obstacles.push([X,Z,11.5,11.5]);
+
+box(23,.4,23,0x666361,X,h+.3,Z);
+
+for(let y=2.5;y<h-1;y+=3){
+for(let k=-7;k<=7;k+=7){
+
+box(2,1.5,.1,0x405365,X+k,y,Z+11.06);
+box(2,1.5,.1,0x405365,X+k,y,Z-11.06);
+
+}
+}
+
+}
+}
+
+}
+
+tree(x-28,z-28);
+tree(x+28,z+28);
+
+}
+}
+
+// PEATONES NPC
+
+for(let n=0;n<20;n++){
+
+const g=new T.Group();
+scene.add(g);
+
+const x=roads[n%7]+11;
+const z=-220+((n*37)%440);
+
+g.position.set(x,.24,z);
+
+const skin=0xb98765;
+
+const shirt=[
+0x355f82,
+0xa04436,
+0x59794c,
+0xd1ae65
+][n%4];
+
+mesh(
+new T.CapsuleGeometry(.22,.42,4,8),
+shirt,0,1.25,0,g
+);
+
+mesh(
+new T.SphereGeometry(.16,10,8),
+skin,0,1.82,0,g
+);
+
+const legs=[];
+const arms=[];
+
+for(const side of [-1,1]){
+
+const l=new T.Group();
+l.position.set(side*.12,.85,0);
+g.add(l);
+
+box(.17,.72,.18,0x343b46,0,-.36,0,l);
+box(.19,.12,.3,0x222222,0,-.73,.06,l);
+
+legs.push(l);
+
+const arm=new T.Group();
+arm.position.set(side*.28,1.5,0);
+g.add(arm);
+
+box(.13,.52,.14,skin,0,-.26,0,arm);
+arms.push(arm);
+
+}
+
+pedestrians.push({
+g,x,
+dir:n%2?1:-1,
+legs,arms,
+phase:n,
+speed:1+n%4*.2
 });
 
-btn("Reiniciar palabras",()=>{
-selected=[];
-line.textContent="";
-options.querySelectorAll("button").forEach(b=>b.disabled=false);
-},c,true);
 }
 
-let feedback=el("p","",c);
-let checked=false;
+// MINIMAPA
 
-let next=btn("Comprobar",()=>{
-if(checked){
-j++;
-if(j<qs.length)show();
-else result();
-return;
+const map=document.createElement('canvas');
+map.width=map.height=150;
+
+Object.assign(map.style,{
+position:'absolute',
+right:'12px',
+top:'12px',
+border:'2px solid white',
+borderRadius:'8px',
+background:'#273b32'
+});
+
+document.body.append(map);
+
+const mc=map.getContext('2d');
+
+function updateMap(){
+
+mc.fillStyle='#354a3e';
+mc.fillRect(0,0,150,150);
+mc.strokeStyle='#a6a6a6';
+mc.lineWidth=4;
+
+for(const v of roads){
+
+const p=(v+300)/4;
+
+mc.beginPath();
+mc.moveTo(p,0);
+mc.lineTo(p,150);
+mc.moveTo(0,p);
+mc.lineTo(150,p);
+mc.stroke();
+
 }
 
-let a=answer?answer.value:selected.join(" ");
-if(!a.trim())return;
+mc.fillStyle='#ffdb44';
+mc.beginPath();
 
-let ok=norm(a)===norm(en);
-if(ok)score++;
-else miss.push({a,en,es});
+mc.arc(
+(rider.position.x+300)/4,
+(rider.position.z+300)/4,
+3,0,Math.PI*2
+);
 
-checked=true;
-if(answer)answer.disabled=true;
-if(options)c.querySelectorAll("button").forEach(b=>b.disabled=true);
+mc.fill();
 
-next.disabled=false;
-feedback.textContent=i<0?"Respuesta registrada.":ok?"¡Excelente! ✨":"Sin presión. Respuesta esperada: "+en;
-feedback.className=ok&&i>=0?"good":"";
-next.textContent="Continuar";
-},c);
+}
 
-if(answer)answer.onkeydown=e=>{
-if(e.key==="Enter")next.click();
+// JUGADOR
+
+const rider=new T.Group();
+scene.add(rider);
+rider.position.set(3,0,20);
+
+function tube(a,b,rad,col,p=rider){
+
+const A=new T.Vector3(...a);
+const B=new T.Vector3(...b);
+const v=B.clone().sub(A);
+
+const m=mesh(
+new T.CylinderGeometry(rad,rad,v.length(),10),
+col,0,0,0,p
+);
+
+m.position.copy(A.add(B).multiplyScalar(.5));
+
+m.quaternion.setFromUnitVectors(
+new T.Vector3(0,1,0),
+v.normalize()
+);
+
+return m;
+
+}
+
+// BICICLETA BMX
+
+const wheels=[];
+
+for(let z of [-.85,.85]){
+
+const w=mesh(
+new T.TorusGeometry(.43,.065,10,32),
+0x17191a,0,.48,z,rider
+);
+
+w.rotation.y=Math.PI/2;
+wheels.push(w);
+
+for(let a=0;a<Math.PI;a+=Math.PI/6){
+
+const s=box(
+.015,.8,.015,
+0xb6b9bb,0,0,0,w
+);
+
+s.rotation.z=a;
+
+}
+
+}
+
+for(const [a,b] of [
+
+[[0,.48,.85],[0,.7,0]],
+[[0,.7,0],[0,1.16,.3]],
+[[0,1.16,.3],[0,.48,.85]],
+[[0,1.16,.3],[0,1.2,-.6]],
+[[0,1.2,-.6],[0,.7,0]],
+[[0,1.4,-.6],[0,.48,-.85]]
+
+]){
+
+tube(a,b,.045,0x9c2520);
+
+}
+
+box(.65,.055,.06,0x252525,0,1.4,-.6,rider);
+box(.25,.09,.36,0x202020,0,1.22,.3,rider);
+
+// CUERPO DEL CICLISTA
+
+const torso=mesh(
+new T.CapsuleGeometry(.23,.38,5,10),
+0x374e65,0,1.65,.08,rider
+);
+
+torso.rotation.x=-.35;
+
+mesh(
+new T.SphereGeometry(.19,16,12),
+0xbc896a,0,2.06,-.08,rider
+);
+
+mesh(
+new T.SphereGeometry(
+.21,16,8,0,Math.PI*2,0,Math.PI/2
+),
+0x292e32,0,2.09,-.08,rider
+);
+
+for(let s of [-1,1]){
+
+tube(
+[s*.18,1.82,.02],
+[s*.3,1.4,-.6],
+.065,0xbc896a
+);
+
+tube(
+[s*.12,1.38,.3],
+[s*.23,.95,-.1],
+.095,0x333840
+);
+
+tube(
+[s*.23,.95,-.1],
+[s*.18,.65,.1],
+.075,0x333840
+);
+
+}
+
+// CONTROLES DE TECLADO
+
+const keys={};
+
+const aliases={
+ArrowUp:'w',
+ArrowDown:'s',
+ArrowLeft:'a',
+ArrowRight:'d'
 };
-}
 
-function result(){
-let pct=Math.round(score/qs.length*100);
-let key=i<0?k:k+i;
-let old=state.best[key]||0;
-state.best[key]=Math.max(old,pct);
+window.onkeydown=e=>{
+keys[aliases[e.key]||e.key.toLowerCase()]=true;
+e.preventDefault();
+};
 
-if(i>=0&&pct>=70&&!state.done[key]){
-state.done[key]=true;
-state.xp+=50;
-}
+window.onkeyup=e=>{
+keys[aliases[e.key]||e.key.toLowerCase()]=false;
+};
 
-save();
-app.replaceChildren();
-let c=card();
+window.onblur=()=>{
+Object.keys(keys).forEach(k=>keys[k]=false);
+};
 
-el("h1",(pct>=70?"★ ":"")+pct+"%",c);
-el("h2",pct>=90?"¡Excelente!":pct>=70?"¡Buen trabajo!":"Lo estás haciendo bien.",c);
-el("p",score+" de "+qs.length+" respuestas correctas. Aprende con tranquilidad, a tu propio ritmo.",c);
+// CONTROLES TACTILES
 
-btn("Repetir con otras preguntas",()=>start(k,i),c);
-btn("Volver al nivel",()=>level(k),c,true);
+document.querySelectorAll('button').forEach(b=>{
 
-miss.forEach(m=>{
-let d=card();
-el("strong",m.es,d);
-el("p","Tu respuesta: "+m.a,d);
-el("p","Respuesta esperada: "+m.en,d);
-btn("🔊 Escuchar",()=>say(m.en),d,true);
+b.onpointerdown=e=>{
+b.setPointerCapture(e.pointerId);
+keys[b.dataset.k]=true;
+};
+
+b.onpointerup=
+b.onpointercancel=
+b.onlostpointercapture=()=>{
+keys[b.dataset.k]=false;
+};
+
 });
-}
-show();
+
+// VARIABLES DEL JUEGO
+
+let orbit=0;
+let speed=0;
+let yaw=0;
+let vy=0;
+let points=0;
+let held=false;
+
+const clock=new T.Clock();
+
+camera.position.set(3,3,26);
+
+// BUCLE PRINCIPAL
+
+function frame(){
+
+requestAnimationFrame(frame);
+
+const dt=Math.min(clock.getDelta(),.04);
+
+// MANDO XBOX Y PLAYSTATION
+
+const pad=Array.from(
+navigator.getGamepads?.()||[]
+).find(Boolean);
+
+const axis=i=>
+Math.abs(pad?.axes[i]||0)>.15?
+pad.axes[i]:0;
+
+const gas=Math.max(
+keys.w?1:0,
+pad?.buttons[7]?.value||0
+);
+
+const brake=Math.max(
+keys.s?1:0,
+pad?.buttons[6]?.value||0
+);
+
+const jump=!!(
+keys[" "]||
+pad?.buttons[0]?.pressed
+);
+
+// CAMARA CON JOYSTICK DERECHO
+
+orbit+=axis(2)*dt*2;
+orbit*=Math.exp(-dt*.8);
+
+// MOVIMIENTO
+
+speed=Math.max(
+0,
+Math.min(
+13,
+speed+(gas*8-brake*15-speed*.55)*dt
+)
+);
+
+yaw+=(
+(keys.a?1:0)-
+(keys.d?1:0)-
+axis(0)
+)*1.8*dt;
+
+const old=rider.position.clone();
+
+rider.position.x-=Math.sin(yaw)*speed*dt;
+rider.position.z-=Math.cos(yaw)*speed*dt;
+
+// COLISIONES
+
+for(const [x,z,w,d] of obstacles){
+
+if(
+Math.abs(rider.position.x-x)<w&&
+Math.abs(rider.position.z-z)<d
+){
+
+rider.position.copy(old);
+speed=0;
+break;
+
 }
 
-home();
+}
+
+// LIMITES DEL MAPA
+
+rider.position.x=T.MathUtils.clamp(
+rider.position.x,-290,290
+);
+
+rider.position.z=T.MathUtils.clamp(
+rider.position.z,-290,290
+);
+
+// SALTOS
+
+if(jump&&!held&&rider.position.y===0){
+vy=5;
+}
+
+held=jump;
+
+if(vy||rider.position.y>0){
+
+vy-=12*dt;
+rider.position.y+=vy*dt;
+
+if(rider.position.y<0){
+
+rider.position.y=0;
+vy=0;
+points+=100;
+
+// VIBRACION DEL MANDO
+
+pad?.vibrationActuator?.playEffect?.(
+"dual-rumble",
+{
+duration:100,
+strongMagnitude:.3,
+weakMagnitude:.5
+}
+)?.catch(()=>{});
+
+}
+
+}
+
+rider.rotation.y=yaw;
+
+wheels.forEach(
+w=>w.rotateZ(speed*dt/.43)
+);
+
+// CAMARA EN TERCERA PERSONA
+
+camera.position.lerp(
+
+new T.Vector3(
+rider.position.x+Math.sin(yaw+orbit)*5,
+rider.position.y+2.8,
+rider.position.z+Math.cos(yaw+orbit)*5
+),
+
+1-Math.exp(-6*dt)
+
+);
+
+camera.lookAt(
+rider.position.x-Math.sin(yaw)*2,
+rider.position.y+1.3,
+rider.position.z-Math.cos(yaw)*2
+);
+
+// VELOCIDAD Y PUNTOS
+
+document.querySelector('#stats').textContent=
+Math.round(speed*3.6)+
+' km/h | '+
+points+
+' puntos';
+
+// ANIMACION DE PEATONES
+
+for(const p of pedestrians){
+
+const near=
+p.g.position.distanceTo(rider.position)<3;
+
+p.g.position.z+=
+p.dir*p.speed*dt*(near?2:1);
+
+if(Math.abs(p.g.position.z)>275){
+p.dir*=-1;
+}
+
+p.g.rotation.y=p.dir>0?0:Math.PI;
+
+p.phase+=dt*7;
+
+p.legs.forEach((l,i)=>{
+l.rotation.x=
+Math.sin(p.phase+i*Math.PI)*.45;
+});
+
+p.arms.forEach((l,i)=>{
+l.rotation.x=
+-Math.sin(p.phase+i*Math.PI)*.35;
+});
+
+}
+
+updateMap();
+r.render(scene,camera);
+
+}
+
+frame();
+
+// AJUSTAR PANTALLA
+
+window.onresize=()=>{
+
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+r.setSize(innerWidth,innerHeight);
+
+};
+
 </script>
 </body>
 </html>
