@@ -1,111 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Crazy Rider 0.2</title>
+<title>Crazy Rider 0.3</title>
 <style>
-body {
-  margin:0;
-  overflow:hidden;
-  font:16px Arial;
-  background:#222;
-  touch-action:none;
-}
-canvas {display:block}
-#hud {
-  position:absolute;
-  top:12px;
-  left:12px;
-  background:#172027dd;
-  color:white;
-  padding:15px;
-  border-radius:8px;
-}
-#controls {
-  position:absolute;
-  bottom:20px;
-  left:15px;
-  right:15px;
-  display:flex;
-  justify-content:space-between;
-}
-button {
-  padding:18px;
-  background:#20252bdd;
-  color:white;
-  border:1px solid #aaa;
-  border-radius:12px;
-  font-size:20px;
-  touch-action:none;
-}
+body{margin:0;overflow:hidden;font:16px Arial;background:#222;touch-action:none}
+canvas{display:block}
+#hud{position:absolute;top:12px;left:12px;background:#172027dd;color:white;padding:15px;border-radius:8px}
+#controls{position:absolute;bottom:20px;left:15px;right:15px;display:flex;justify-content:space-between}
+button{padding:18px;background:#20252bdd;color:white;border:1px solid #aaa;border-radius:12px;font-size:20px;touch-action:none}
 </style>
 </head>
 <body>
 
 <div id="hud">
-  <b>CRAZY RIDER 0.2</b><br>
-  <span id="stats">Cargando...</span><br>
-  <small>WASD / Flechas / Espacio</small>
+<b>CRAZY RIDER 0.3</b><br>
+<span id="stats">Cargando...</span><br>
+<small>WASD / flechas / espacio / mando</small>
 </div>
 
 <div id="controls">
-  <div>
-    <button data-k="a">◀️</button>
-    <button data-k="d">▶️</button>
-  </div>
-  <div>
-    <button data-k="s">▼</button>
-    <button data-k="w">▲</button>
-    <button data-k=" ">Salto</button>
-  </div>
+<div>
+<button data-k="a">◀️</button>
+<button data-k="d">▶️</button>
+</div>
+<div>
+<button data-k="s">▼</button>
+<button data-k="w">▲</button>
+<button data-k=" ">Salto</button>
+</div>
 </div>
 
 <script type="module">
 
-import * as T from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-// ESCENA PRINCIPAL
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const scene=new T.Scene();
-
 scene.background=new T.Color(0xa8b9c7);
 scene.fog=new T.FogExp2(0xa8b9c7,.008);
 
 const camera=new T.PerspectiveCamera(
-  65,innerWidth/innerHeight,.1,300
+65,innerWidth/innerHeight,.1,450
 );
 
-const r=new T.WebGLRenderer({
-  antialias:true
-});
-
+const r=new T.WebGLRenderer({antialias:true});
 r.setSize(innerWidth,innerHeight);
 r.setPixelRatio(Math.min(devicePixelRatio,1.5));
 r.shadowMap.enabled=true;
 r.shadowMap.type=T.PCFSoftShadowMap;
-
 document.body.append(r.domElement);
 
-// ILUMINACIÓN Y SOMBRAS
+// ILUMINACION
 
 scene.add(new T.HemisphereLight(
-  0xdcecff,0x77715f,2
+0xdcecff,0x77715f,2
 ));
 
 const sun=new T.DirectionalLight(0xffe1b5,3);
-
 sun.position.set(-25,45,15);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
 
 Object.assign(sun.shadow.camera,{
-  left:-55,
-  right:55,
-  top:55,
-  bottom:-55,
-  far:130
+left:-55,right:55,top:55,bottom:-55,far:130
 });
 
 scene.add(sun);
@@ -113,374 +71,437 @@ scene.add(sun);
 // TEXTURAS
 
 function tex(base){
-  const c=document.createElement('canvas');
-  c.width=c.height=256;
+const c=document.createElement('canvas');
+c.width=c.height=256;
+const g=c.getContext('2d');
+g.fillStyle=base;
+g.fillRect(0,0,256,256);
 
-  const g=c.getContext('2d');
+for(let i=0;i<18000;i++){
+g.fillStyle=Math.random()<.5?
+'#ffffff12':'#00000018';
 
-  g.fillStyle=base;
-  g.fillRect(0,0,256,256);
+g.fillRect(
+Math.random()*256,
+Math.random()*256,2,2
+);
+}
 
-  for(let i=0;i<18000;i++){
-    g.fillStyle=Math.random()<.5
-      ?'#ffffff12':'#00000018';
-
-    g.fillRect(
-      Math.random()*256,
-      Math.random()*256,2,2
-    );
-  }
-
-  const t=new T.CanvasTexture(c);
-  t.colorSpace=T.SRGBColorSpace;
-  t.wrapS=t.wrapT=T.RepeatWrapping;
-
-  return t;
+const t=new T.CanvasTexture(c);
+t.colorSpace=T.SRGBColorSpace;
+t.wrapS=t.wrapT=T.RepeatWrapping;
+return t;
 }
 
 const asphalt=tex('#494b4d');
 asphalt.repeat.set(30,30);
-
 const concrete=tex('#a5a29b');
-const brick=tex('#967b68');
 
-// CONSTRUCCIÓN DE OBJETOS
-
-function mesh(
-  geo,col,x,y,z,p=scene,map=null
-){
-  const m=new T.Mesh(
-    geo,
-    new T.MeshStandardMaterial({
-      color:col,map
-    })
-  );
-
-  m.position.set(x,y,z);
-  m.castShadow=true;
-  m.receiveShadow=true;
-
-  p.add(m);
-
-  return m;
-}
-
-function box(
-  w,h,d,col,x,y,z,p=scene,map=null
-){
-  return mesh(
-    new T.BoxGeometry(w,h,d),
-    col,x,y,z,p,map
-  );
-}
-
-// CALLES Y ASFALTO
-
-box(
-  150,.2,150,
-  0xffffff,0,-.1,0,
-  scene,asphalt
+function mesh(geo,col,x,y,z,p=scene,map=null){
+const m=new T.Mesh(
+geo,
+new T.MeshStandardMaterial({color:col,map})
 );
 
+m.position.set(x,y,z);
+m.castShadow=true;
+m.receiveShadow=true;
+p.add(m);
+return m;
+}
+
+function box(w,h,d,col,x,y,z,p=scene,map=null){
+return mesh(
+new T.BoxGeometry(w,h,d),
+col,x,y,z,p,map
+);
+}
+
+// MAPA DE 600 X 600 METROS
+
+box(600,.2,600,0xffffff,0,-.1,0,scene,asphalt);
+
 const obstacles=[];
+const pedestrians=[];
+const roads=[-240,-160,-80,0,80,160,240];
 
-// EDIFICIOS Y ACERAS
+// CALLES
 
-for(let side of [-1,1]){
+for(const x of roads){
+for(let z=-285;z<290;z+=9){
 
-  box(
-    5,.24,130,
-    0xffffff,side*9,.12,0,
-    scene,concrete
-  );
-
-  for(let z=-54;z<=54;z+=18){
-
-    const h=10+((z+54)%5)*2;
-    const x=side*18;
-
-    box(
-      13,h,15,
-      0xffffff,x,h/2,z,
-      scene,brick
-    );
-
-    obstacles.push([x,z,6.8,7.8]);
-
-    box(
-      13.5,.4,15.5,
-      0x666361,x,h,z
-    );
-
-    // Ventanas y fachadas
-
-    for(let y=3;y<h-1;y+=3){
-
-      for(let k=-5;k<=5;k+=3.3){
-
-        box(
-          .12,1.8,1.7,
-          0x333f49,
-          x-side*6.56,y,z+k
-        );
-
-        box(
-          .16,.08,1.9,
-          0xb9b5aa,
-          x-side*6.62,y-.95,z+k
-        );
-      }
-    }
-
-    // Entradas y tiendas
-
-    box(
-      .15,2.6,3.2,
-      0x26343b,
-      x-side*6.57,1.3,z
-    );
-
-    box(
-      .8,.18,5,
-      0x354b52,
-      x-side*6.8,2.8,z
-    );
-  }
-
-  // Postes de alumbrado
-
-  for(let z=-55;z<60;z+=14){
-
-    mesh(
-      new T.CylinderGeometry(.09,.13,5,8),
-      0x555b60,
-      side*7.5,2.5,z
-    );
-
-    box(
-      1.2,.18,.45,
-      0xd6d4bf,
-      side*7,5,z
-    );
-  }
+if(roads.every(v=>Math.abs(v-z)>10)){
+box(.15,.025,4,0xe8cc75,x,.02,z);
+box(4,.025,.15,0xe8cc75,z,.02,x);
 }
 
-// SEÑALIZACIÓN VIAL
-
-for(let z=-65;z<65;z+=7){
-
-  box(
-    .13,.015,3,
-    0xe4c45d,
-    0,.015,z
-  );
+}
 }
 
-// Paso peatonal
+// ARBOLES
 
-for(let x=-6;x<7;x+=1.2){
+function tree(x,z){
 
-  box(
-    .65,.02,3,
-    0xe2e0d8,
-    x,.02,30
-  );
+mesh(
+new T.CylinderGeometry(.25,.35,3,7),
+0x73513b,x,1.5,z
+);
+
+mesh(
+new T.IcosahedronGeometry(2.2,1),
+0x4d7942,x,4,z
+);
+
+}
+
+// CIUDAD Y EDIFICIOS
+
+for(let i=0;i<6;i++){
+for(let j=0;j<6;j++){
+
+const x=roads[i]+40;
+const z=roads[j]+40;
+
+box(62,.24,62,0xffffff,x,.12,z,scene,concrete);
+
+// PARQUE BMX
+
+if(i===3&&j===2){
+
+box(55,.12,55,0x72964e,x,.3,z);
+
+for(let k=-20;k<=20;k+=10){
+tree(x+k,z-24);
+tree(x+k,z+24);
+}
+
+for(let k=-1;k<=1;k++){
+
+const ramp=box(
+7,.3,9,0x9b8064,x+k*15,1,z
+);
+
+ramp.rotation.x=.22;
+
+}
+
+}else{
+
+for(let u of [-15,15]){
+for(let v of [-15,15]){
+
+const h=i<3?
+4+Math.random()*5:
+10+Math.random()*17;
+
+const X=x+u;
+const Z=z+v;
+
+box(
+22,h,22,
+[0xc5b5a1,0x9faaa9,0xb68d75][(i+j)%3],
+X,h/2+.24,Z
+);
+
+obstacles.push([X,Z,11.5,11.5]);
+
+box(23,.4,23,0x666361,X,h+.3,Z);
+
+for(let y=2.5;y<h-1;y+=3){
+for(let k=-7;k<=7;k+=7){
+
+box(2,1.5,.1,0x405365,X+k,y,Z+11.06);
+box(2,1.5,.1,0x405365,X+k,y,Z-11.06);
+
+}
+}
+
+}
+}
+
+}
+
+tree(x-28,z-28);
+tree(x+28,z+28);
+
+}
+}
+
+// PEATONES NPC
+
+for(let n=0;n<20;n++){
+
+const g=new T.Group();
+scene.add(g);
+
+const x=roads[n%7]+11;
+const z=-220+((n*37)%440);
+
+g.position.set(x,.24,z);
+
+const skin=0xb98765;
+
+const shirt=[
+0x355f82,
+0xa04436,
+0x59794c,
+0xd1ae65
+][n%4];
+
+mesh(
+new T.CapsuleGeometry(.22,.42,4,8),
+shirt,0,1.25,0,g
+);
+
+mesh(
+new T.SphereGeometry(.16,10,8),
+skin,0,1.82,0,g
+);
+
+const legs=[];
+const arms=[];
+
+for(const side of [-1,1]){
+
+const l=new T.Group();
+l.position.set(side*.12,.85,0);
+g.add(l);
+
+box(.17,.72,.18,0x343b46,0,-.36,0,l);
+box(.19,.12,.3,0x222222,0,-.73,.06,l);
+
+legs.push(l);
+
+const arm=new T.Group();
+arm.position.set(side*.28,1.5,0);
+g.add(arm);
+
+box(.13,.52,.14,skin,0,-.26,0,arm);
+arms.push(arm);
+
+}
+
+pedestrians.push({
+g,x,
+dir:n%2?1:-1,
+legs,arms,
+phase:n,
+speed:1+n%4*.2
+});
+
+}
+
+// MINIMAPA
+
+const map=document.createElement('canvas');
+map.width=map.height=150;
+
+Object.assign(map.style,{
+position:'absolute',
+right:'12px',
+top:'12px',
+border:'2px solid white',
+borderRadius:'8px',
+background:'#273b32'
+});
+
+document.body.append(map);
+
+const mc=map.getContext('2d');
+
+function updateMap(){
+
+mc.fillStyle='#354a3e';
+mc.fillRect(0,0,150,150);
+mc.strokeStyle='#a6a6a6';
+mc.lineWidth=4;
+
+for(const v of roads){
+
+const p=(v+300)/4;
+
+mc.beginPath();
+mc.moveTo(p,0);
+mc.lineTo(p,150);
+mc.moveTo(0,p);
+mc.lineTo(150,p);
+mc.stroke();
+
+}
+
+mc.fillStyle='#ffdb44';
+mc.beginPath();
+
+mc.arc(
+(rider.position.x+300)/4,
+(rider.position.z+300)/4,
+3,0,Math.PI*2
+);
+
+mc.fill();
+
 }
 
 // JUGADOR
 
 const rider=new T.Group();
-
 scene.add(rider);
-
 rider.position.set(3,0,20);
-
-// CONSTRUCCIÓN DE LA BICICLETA
 
 function tube(a,b,rad,col,p=rider){
 
-  const A=new T.Vector3(...a);
-  const B=new T.Vector3(...b);
-  const v=B.clone().sub(A);
+const A=new T.Vector3(...a);
+const B=new T.Vector3(...b);
+const v=B.clone().sub(A);
 
-  const m=mesh(
-    new T.CylinderGeometry(
-      rad,rad,v.length(),10
-    ),
-    col,0,0,0,p
-  );
+const m=mesh(
+new T.CylinderGeometry(rad,rad,v.length(),10),
+col,0,0,0,p
+);
 
-  m.position.copy(
-    A.add(B).multiplyScalar(.5)
-  );
+m.position.copy(A.add(B).multiplyScalar(.5));
 
-  m.quaternion.setFromUnitVectors(
-    new T.Vector3(0,1,0),
-    v.normalize()
-  );
+m.quaternion.setFromUnitVectors(
+new T.Vector3(0,1,0),
+v.normalize()
+);
 
-  return m;
+return m;
+
 }
 
-// RUEDAS
+// BICICLETA BMX
 
 const wheels=[];
 
 for(let z of [-.85,.85]){
 
-  const w=mesh(
-    new T.TorusGeometry(.43,.065,10,32),
-    0x17191a,
-    0,.48,z,rider
-  );
+const w=mesh(
+new T.TorusGeometry(.43,.065,10,32),
+0x17191a,0,.48,z,rider
+);
 
-  w.rotation.y=Math.PI/2;
+w.rotation.y=Math.PI/2;
+wheels.push(w);
 
-  wheels.push(w);
+for(let a=0;a<Math.PI;a+=Math.PI/6){
 
-  for(let a=0;a<Math.PI;a+=Math.PI/6){
+const s=box(
+.015,.8,.015,
+0xb6b9bb,0,0,0,w
+);
 
-    const s=box(
-      .015,.8,.015,
-      0xb6b9bb,
-      0,0,0,w
-    );
+s.rotation.z=a;
 
-    s.rotation.z=a;
-  }
 }
 
-// ESTRUCTURA DE LA BICICLETA
+}
 
 for(const [a,b] of [
 
-  [[0,.48,.85],[0,.7,0]],
-
-  [[0,.7,0],[0,1.16,.3]],
-
-  [[0,1.16,.3],[0,.48,.85]],
-
-  [[0,1.16,.3],[0,1.2,-.6]],
-
-  [[0,1.2,-.6],[0,.7,0]],
-
-  [[0,1.4,-.6],[0,.48,-.85]]
+[[0,.48,.85],[0,.7,0]],
+[[0,.7,0],[0,1.16,.3]],
+[[0,1.16,.3],[0,.48,.85]],
+[[0,1.16,.3],[0,1.2,-.6]],
+[[0,1.2,-.6],[0,.7,0]],
+[[0,1.4,-.6],[0,.48,-.85]]
 
 ]){
 
-  tube(a,b,.045,0x9c2520);
+tube(a,b,.045,0x9c2520);
+
 }
 
-// Manubrio y asiento
+box(.65,.055,.06,0x252525,0,1.4,-.6,rider);
+box(.25,.09,.36,0x202020,0,1.22,.3,rider);
 
-box(
-  .65,.055,.06,
-  0x252525,
-  0,1.4,-.6,rider
-);
-
-box(
-  .25,.09,.36,
-  0x202020,
-  0,1.22,.3,rider
-);
-
-// PERSONAJE
+// CUERPO DEL CICLISTA
 
 const torso=mesh(
-  new T.CapsuleGeometry(.23,.38,5,10),
-  0x374e65,
-  0,1.65,.08,rider
+new T.CapsuleGeometry(.23,.38,5,10),
+0x374e65,0,1.65,.08,rider
 );
 
 torso.rotation.x=-.35;
 
-// Cabeza
-
 mesh(
-  new T.SphereGeometry(.19,16,12),
-  0xbc896a,
-  0,2.06,-.08,rider
+new T.SphereGeometry(.19,16,12),
+0xbc896a,0,2.06,-.08,rider
 );
 
-// Casco
-
 mesh(
-  new T.SphereGeometry(
-    .21,16,8,
-    0,Math.PI*2,
-    0,Math.PI/2
-  ),
-  0x292e32,
-  0,2.09,-.08,rider
+new T.SphereGeometry(
+.21,16,8,0,Math.PI*2,0,Math.PI/2
+),
+0x292e32,0,2.09,-.08,rider
 );
-
-// Brazos y piernas
 
 for(let s of [-1,1]){
 
-  tube(
-    [s*.18,1.82,.02],
-    [s*.3,1.4,-.6],
-    .065,0xbc896a
-  );
+tube(
+[s*.18,1.82,.02],
+[s*.3,1.4,-.6],
+.065,0xbc896a
+);
 
-  tube(
-    [s*.12,1.38,.3],
-    [s*.23,.95,-.1],
-    .095,0x333840
-  );
+tube(
+[s*.12,1.38,.3],
+[s*.23,.95,-.1],
+.095,0x333840
+);
 
-  tube(
-    [s*.23,.95,-.1],
-    [s*.18,.65,.1],
-    .075,0x333840
-  );
+tube(
+[s*.23,.95,-.1],
+[s*.18,.65,.1],
+.075,0x333840
+);
+
 }
 
-// CONTROLES DE COMPUTADORA
+// CONTROLES DE TECLADO
 
 const keys={};
 
 const aliases={
-  ArrowUp:'w',
-  ArrowDown:'s',
-  ArrowLeft:'a',
-  ArrowRight:'d'
+ArrowUp:'w',
+ArrowDown:'s',
+ArrowLeft:'a',
+ArrowRight:'d'
 };
 
-onkeydown=e=>{
-  keys[aliases[e.key]||e.key.toLowerCase()]=true;
-  e.preventDefault();
+window.onkeydown=e=>{
+keys[aliases[e.key]||e.key.toLowerCase()]=true;
+e.preventDefault();
 };
 
-onkeyup=e=>{
-  keys[aliases[e.key]||e.key.toLowerCase()]=false;
+window.onkeyup=e=>{
+keys[aliases[e.key]||e.key.toLowerCase()]=false;
 };
 
-onblur=()=>{
-  Object.keys(keys).forEach(k=>keys[k]=false);
+window.onblur=()=>{
+Object.keys(keys).forEach(k=>keys[k]=false);
 };
 
-// CONTROLES PARA CELULAR
+// CONTROLES TACTILES
 
 document.querySelectorAll('button').forEach(b=>{
 
-  b.onpointerdown=e=>{
-    b.setPointerCapture(e.pointerId);
-    keys[b.dataset.k]=true;
-  };
+b.onpointerdown=e=>{
+b.setPointerCapture(e.pointerId);
+keys[b.dataset.k]=true;
+};
 
-  b.onpointerup=
-  b.onpointercancel=
-  b.onlostpointercapture=()=>{
-    keys[b.dataset.k]=false;
-  };
+b.onpointerup=
+b.onpointercancel=
+b.onlostpointercapture=()=>{
+keys[b.dataset.k]=false;
+};
 
 });
 
 // VARIABLES DEL JUEGO
 
+let orbit=0;
 let speed=0;
 let yaw=0;
 let vy=0;
@@ -491,156 +512,205 @@ const clock=new T.Clock();
 
 camera.position.set(3,3,26);
 
-// MOTOR DEL JUEGO
+// BUCLE PRINCIPAL
 
 function frame(){
 
-  requestAnimationFrame(frame);
+requestAnimationFrame(frame);
 
-  const dt=Math.min(clock.getDelta(),.04);
+const dt=Math.min(clock.getDelta(),.04);
 
-  // Aceleración y frenado
+// MANDO XBOX Y PLAYSTATION
 
-  speed=Math.max(
-    0,
-    Math.min(
-      13,
-      speed+(
-        (keys.w?8:0)-
-        (keys.s?15:0)-
-        speed*.55
-      )*dt
-    )
-  );
+const pad=Array.from(
+navigator.getGamepads?.()||[]
+).find(Boolean);
 
-  // Dirección
+const axis=i=>
+Math.abs(pad?.axes[i]||0)>.15?
+pad.axes[i]:0;
 
-  yaw+=(
-    (keys.a?1:0)-
-    (keys.d?1:0)
-  )*1.8*dt;
+const gas=Math.max(
+keys.w?1:0,
+pad?.buttons[7]?.value||0
+);
 
-  const old=rider.position.clone();
+const brake=Math.max(
+keys.s?1:0,
+pad?.buttons[6]?.value||0
+);
 
-  rider.position.x-=
-    Math.sin(yaw)*speed*dt;
+const jump=!!(
+keys[" "]||
+pad?.buttons[0]?.pressed
+);
 
-  rider.position.z-=
-    Math.cos(yaw)*speed*dt;
+// CAMARA CON JOYSTICK DERECHO
 
-  // Colisiones con edificios
+orbit+=axis(2)*dt*2;
+orbit*=Math.exp(-dt*.8);
 
-  for(const [x,z,w,d] of obstacles){
+// MOVIMIENTO
 
-    if(
-      Math.abs(rider.position.x-x)<w &&
-      Math.abs(rider.position.z-z)<d
-    ){
+speed=Math.max(
+0,
+Math.min(
+13,
+speed+(gas*8-brake*15-speed*.55)*dt
+)
+);
 
-      rider.position.copy(old);
-      speed=0;
+yaw+=(
+(keys.a?1:0)-
+(keys.d?1:0)-
+axis(0)
+)*1.8*dt;
 
-      break;
-    }
-  }
+const old=rider.position.clone();
 
-  // Límites de la ciudad
+rider.position.x-=Math.sin(yaw)*speed*dt;
+rider.position.z-=Math.cos(yaw)*speed*dt;
 
-  rider.position.x=T.MathUtils.clamp(
-    rider.position.x,-70,70
-  );
+// COLISIONES
 
-  rider.position.z=T.MathUtils.clamp(
-    rider.position.z,-70,70
-  );
+for(const [x,z,w,d] of obstacles){
 
-  // Saltos
+if(
+Math.abs(rider.position.x-x)<w&&
+Math.abs(rider.position.z-z)<d
+){
 
-  if(
-    keys[' '] &&
-    !held &&
-    rider.position.y===0
-  ){
-    vy=5;
-  }
+rider.position.copy(old);
+speed=0;
+break;
 
-  held=!!keys[' '];
+}
 
-  if(vy||rider.position.y>0){
+}
 
-    vy-=12*dt;
+// LIMITES DEL MAPA
 
-    rider.position.y+=vy*dt;
+rider.position.x=T.MathUtils.clamp(
+rider.position.x,-290,290
+);
 
-    if(rider.position.y<0){
+rider.position.z=T.MathUtils.clamp(
+rider.position.z,-290,290
+);
 
-      rider.position.y=0;
-      vy=0;
-      points+=100;
-    }
-  }
+// SALTOS
 
-  rider.rotation.y=yaw;
+if(jump&&!held&&rider.position.y===0){
+vy=5;
+}
 
-  // Movimiento de ruedas
+held=jump;
 
-  wheels.forEach(
-    w=>w.rotateZ(speed*dt/.43)
-  );
+if(vy||rider.position.y>0){
 
-  // CÁMARA EN TERCERA PERSONA
+vy-=12*dt;
+rider.position.y+=vy*dt;
 
-  camera.position.lerp(
+if(rider.position.y<0){
 
-    new T.Vector3(
+rider.position.y=0;
+vy=0;
+points+=100;
 
-      rider.position.x+
-      Math.sin(yaw)*5,
+// VIBRACION DEL MANDO
 
-      rider.position.y+2.8,
+pad?.vibrationActuator?.playEffect?.(
+"dual-rumble",
+{
+duration:100,
+strongMagnitude:.3,
+weakMagnitude:.5
+}
+)?.catch(()=>{});
 
-      rider.position.z+
-      Math.cos(yaw)*5
+}
 
-    ),
+}
 
-    1-Math.exp(-6*dt)
-  );
+rider.rotation.y=yaw;
 
-  camera.lookAt(
+wheels.forEach(
+w=>w.rotateZ(speed*dt/.43)
+);
 
-    rider.position.x-
-    Math.sin(yaw)*2,
+// CAMARA EN TERCERA PERSONA
 
-    rider.position.y+1.3,
+camera.position.lerp(
 
-    rider.position.z-
-    Math.cos(yaw)*2
-  );
+new T.Vector3(
+rider.position.x+Math.sin(yaw+orbit)*5,
+rider.position.y+2.8,
+rider.position.z+Math.cos(yaw+orbit)*5
+),
 
-  // VELOCIDAD Y PUNTUACIÓN
+1-Math.exp(-6*dt)
 
-  document.querySelector('#stats').textContent=
+);
 
-    Math.round(speed*3.6)+
-    ' km/h | '+
-    points+
-    ' puntos';
+camera.lookAt(
+rider.position.x-Math.sin(yaw)*2,
+rider.position.y+1.3,
+rider.position.z-Math.cos(yaw)*2
+);
 
-  r.render(scene,camera);
+// VELOCIDAD Y PUNTOS
+
+document.querySelector('#stats').textContent=
+Math.round(speed*3.6)+
+' km/h | '+
+points+
+' puntos';
+
+// ANIMACION DE PEATONES
+
+for(const p of pedestrians){
+
+const near=
+p.g.position.distanceTo(rider.position)<3;
+
+p.g.position.z+=
+p.dir*p.speed*dt*(near?2:1);
+
+if(Math.abs(p.g.position.z)>275){
+p.dir*=-1;
+}
+
+p.g.rotation.y=p.dir>0?0:Math.PI;
+
+p.phase+=dt*7;
+
+p.legs.forEach((l,i)=>{
+l.rotation.x=
+Math.sin(p.phase+i*Math.PI)*.45;
+});
+
+p.arms.forEach((l,i)=>{
+l.rotation.x=
+-Math.sin(p.phase+i*Math.PI)*.35;
+});
+
+}
+
+updateMap();
+r.render(scene,camera);
+
 }
 
 frame();
 
-// AJUSTE DE PANTALLA
+// AJUSTAR PANTALLA
 
-onresize=()=>{
+window.onresize=()=>{
 
-  camera.aspect=innerWidth/innerHeight;
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+r.setSize(innerWidth,innerHeight);
 
-  camera.updateProjectionMatrix();
-
-  r.setSize(innerWidth,innerHeight);
 };
 
 </script>
